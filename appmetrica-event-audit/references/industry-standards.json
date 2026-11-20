@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "profile_version": "2026-09-21",
+  "source_note": "Industry event profiles for aggregate audits. Sessions, Product Flow offers and profile IDs are excluded from coverage.",
+  "industries": {
+    "games": {
+      "label_ru": "Игры",
+      "requirements": [
+        {"id": "installation", "name": "Installation", "source": "installation", "event": "installation", "requirement": "required", "quality": "presence", "collection": "automatic", "effort_rank": 1},
+        {"id": "achieved_level", "name": "ACHIEVED_LEVEL", "source": "event", "event": "ACHIEVED_LEVEL", "requirement": "recommended", "quality": "presence", "collection": "manual", "effort_rank": 3},
+        {"id": "completed_tutorial", "name": "COMPLETED_TUTORIAL", "source": "event", "event": "COMPLETED_TUTORIAL", "requirement": "recommended", "quality": "presence", "collection": "manual", "effort_rank": 3},
+        {"id": "unlocked_achievement", "name": "UNLOCKED_ACHIEVEMENT", "source": "event", "event": "UNLOCKED_ACHIEVEMENT", "requirement": "recommended", "quality": "presence", "collection": "manual", "effort_rank": 3},
+        {"id": "spent_time_in_app", "name": "SPENT_TIME_IN_APP", "source": "event", "event": "SPENT_TIME_IN_APP", "requirement": "recommended", "quality": "presence", "collection": "manual", "effort_rank": 3},
+        {"id": "one_time_purchase", "name": "In-App Revenue «one_time_purchase»", "source": "revenue", "event": "one_time_purchase", "requirement": "required", "quality": "revenue", "collection": "automatic_or_manual", "effort_rank": 2},
+        {"id": "ad_revenue", "name": "Ad Revenue", "source": "ad_revenue", "event": "ad_revenue", "requirement": "required", "quality": "ad_revenue", "collection": "automatic_or_manual", "effort_rank": 2}
+      ]
+    },
+    "subscriptions": {
+      "label_ru": "Подписочные сервисы",
+      "requirements": [
+        {"id": "installation", "name": "Installation", "source": "installation", "event": "installation", "requirement": "required", "quality": "presence", "collection": "automatic", "effort_rank": 1},
+        {"id": "completed_registration", "name": "COMPLETED_REGISTRATION", "source": "event", "event": "COMPLETED_REGISTRATION", "requirement": "required", "quality": "presence", "collection": "manual", "effort_rank": 3},
+        {"id": "completed_tutorial", "name": "COMPLETED_TUTORIAL", "source": "event", "event": "COMPLETED_TUTORIAL", "requirement": "recommended", "quality": "presence", "collection": "manual", "effort_rank": 3},
+        {"id": "one_time_purchase", "name": "In-App Revenue «one_time_purchase»", "source": "revenue", "event": "one_time_purchase", "requirement": "required", "quality": "revenue", "collection": "automatic_or_manual", "effort_rank": 2}
+      ]
+    },
+    "ecommerce": {
+      "label_ru": "eCommerce / ритейл",
+      "requirements": [
+        {"id": "installation", "name": "Installation", "source": "installation", "event": "installation", "requirement": "required", "quality": "presence", "collection": "automatic", "effort_rank": 1},
+        {"id": "searched", "name": "SEARCHED", "source": "event", "event": "SEARCHED", "requirement": "recommended", "quality": "presence", "collection": "manual", "effort_rank": 3},
+        {"id": "show_product_card", "name": "Ecommerce «show_product_card»", "source": "ecommerce", "event": "show_product_card", "requirement": "recommended", "quality": "presence", "collection": "manual", "effort_rank": 4},
+        {"id": "add_cart_item", "name": "Ecommerce «add_cart_item»", "source": "ecommerce", "event": "add_cart_item", "requirement": "recommended", "quality": "presence", "collection": "manual", "effort_rank": 4},
+        {"id": "begin_checkout", "name": "Ecommerce «begin_checkout»", "source": "ecommerce", "event": "begin_checkout", "requirement": "recommended", "quality": "presence", "collection": "manual", "effort_rank": 4},
+        {"id": "purchase", "name": "Ecommerce «purchase»", "source": "ecommerce", "event": "purchase", "requirement": "required", "quality": "ecommerce_revenue", "collection": "manual", "effort_rank": 4}
+      ]
+    },
+    "content_media": {
+      "label_ru": "Контент / медиа",
+      "requirements": [
+        {"id": "installation", "name": "Installation", "source": "installation", "event": "installation", "requirement": "required", "quality": "presence", "collection": "automatic", "effort_rank": 1},
+        {"id": "completed_registration", "name": "COMPLETED_REGISTRATION", "source": "event", "event": "COMPLETED_REGISTRATION", "requirement": "recommended", "quality": "presence", "collection": "manual", "effort_rank": 3},
+        {"id": "viewed_content", "name": "VIEWED_CONTENT", "source": "event", "event": "VIEWED_CONTENT", "requirement": "recommended", "quality": "presence", "collection": "manual", "effort_rank": 3},
+        {"id": "spent_time_in_app", "name": "SPENT_TIME_IN_APP", "source": "event", "event": "SPENT_TIME_IN_APP", "requirement": "recommended", "quality": "presence", "collection": "manual", "effort_rank": 3},
+        {"id": "shared", "name": "SHARED", "source": "event", "event": "SHARED", "requirement": "recommended", "quality": "presence", "collection": "manual", "effort_rank": 3},
+        {"id": "ad_revenue", "name": "Ad Revenue", "source": "ad_revenue", "event": "ad_revenue", "requirement": "required", "quality": "presence", "collection": "automatic_or_manual", "effort_rank": 2}
+      ]
+    },
+    "finance_telecom": {
+      "label_ru": "Финансы / телеком",
+      "requirements": [
+        {"id": "installation", "name": "Installation", "source": "installation", "event": "installation", "requirement": "required", "quality": "presence", "collection": "automatic", "effort_rank": 1},
+        {"id": "completed_registration", "name": "COMPLETED_REGISTRATION", "source": "event", "event": "COMPLETED_REGISTRATION", "requirement": "required", "quality": "presence", "collection": "manual", "effort_rank": 3},
+        {"id": "one_time_purchase", "name": "In-App Revenue «one_time_purchase»", "source": "revenue", "event": "one_time_purchase", "requirement": "recommended", "quality": "revenue", "collection": "automatic_or_manual", "effort_rank": 2}
+      ]
+    },
+    "delivery_booking": {
+      "label_ru": "Доставка / booking",
+      "requirements": [
+        {"id": "installation", "name": "Installation", "source": "installation", "event": "installation", "requirement": "required", "quality": "presence", "collection": "automatic", "effort_rank": 1},
+        {"id": "searched", "name": "SEARCHED", "source": "event", "event": "SEARCHED", "requirement": "recommended", "quality": "presence", "collection": "manual", "effort_rank": 3},
+        {"id": "viewed_content", "name": "VIEWED_CONTENT", "source": "event", "event": "VIEWED_CONTENT", "requirement": "recommended", "quality": "presence", "collection": "manual", "effort_rank": 3},
+        {"id": "one_time_purchase", "name": "In-App Revenue «one_time_purchase»", "source": "revenue", "event": "one_time_purchase", "requirement": "recommended", "quality": "revenue", "collection": "automatic_or_manual", "effort_rank": 2}
+      ]
+    }
+  }
+}
