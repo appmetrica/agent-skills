@@ -24,5 +24,10 @@
   "appmetrica-reporting/SKILL.md":"mobile/metrika/ai/public-skills/appmetrica-reporting/SKILL.md",
   "appmetrica-reporting/references/reporting-api.md":"mobile/metrika/ai/public-skills/appmetrica-reporting/references/reporting-api.md",
   "appmetrica-reporting/scripts/report.py":"mobile/metrika/ai/public-skills/appmetrica-reporting/scripts/report.py",
-  "appmetrica-reporting/scripts/test_report.py":"mobile/metrika/ai/public-skills/appmetrica-reporting/scripts/test_report.py"
+  "appmetrica-reporting/scripts/test_report.py":"mobile/metrika/ai/public-skills/appmetrica-reporting/scripts/test_report.py",
+  "appmetrica-skill-feedback/LICENSE.md":"mobile/metrika/ai/public-skills/appmetrica-skill-feedback/LICENSE.md",
+  "appmetrica-skill-feedback/SKILL.md":"mobile/metrika/ai/public-skills/appmetrica-skill-feedback/SKILL.md",
+  "appmetrica-skill-feedback/references/transport.md":"mobile/metrika/ai/public-skills/appmetrica-skill-feedback/references/transport.md",
+  "appmetrica-skill-feedback/scripts/send_feedback.py":"mobile/metrika/ai/public-skills/appmetrica-skill-feedback/scripts/send_feedback.py",
+  "appmetrica-skill-feedback/tests/test_send_feedback.py":"mobile/metrika/ai/public-skills/appmetrica-skill-feedback/tests/test_send_feedback.py"
 }
