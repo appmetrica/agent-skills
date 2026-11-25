@@ -10,11 +10,12 @@ some generated summaries are currently in Russian.
 
 ## Requirements
 
-- Python 3, available as `python3`, for the bundled scripts. They use the
+- Python 3, available as `python3`, for skills with bundled scripts. They use the
   standard library; funnel analysis also requires `zoneinfo` and an IANA
   time-zone database available to it.
 - An AppMetrica app with collected data and an account with access to it.
-  Direct API requests require an OAuth token in `APPMETRICA_OAUTH_TOKEN`.
+  Bundled API scripts require an OAuth token in `APPMETRICA_OAUTH_TOKEN`.
+  Event audit can also use a connected AppMetrica tool or an aggregate export.
 - Node.js and `npx` for installation through the `skills` CLI. Check the
   [current CLI requirements](https://github.com/vercel-labs/skills#install-a-skill).
 
@@ -37,12 +38,12 @@ for additional options and its
 | :--- | :--- |
 | [appmetrica-reporting](appmetrica-reporting/SKILL.md) | Export aggregate audience, event, install or time-series reports as JSON or CSV. |
 | [appmetrica-funnel-analysis](appmetrica-funnel-analysis/SKILL.md) | Build an event funnel, calculate conversions and identify drop-offs, with a CSV table and SVG visualization. |
-| [appmetrica-event-audit](appmetrica-event-audit/SKILL.md) | Check event coverage and aggregate quality against a recommended industry profile, separately for Android and iOS. |
+| [appmetrica-event-audit](appmetrica-event-audit/SKILL.md) | Check event coverage against an industry profile (including Other), separately for Android and iOS, and get recommendations for missing signals and conversion event selection. |
 | [appmetrica-app-health](appmetrica-app-health/SKILL.md) | Compare adjacent periods and get a summary for a product, marketing, monetization or development role. |
 
 ## Usage
 
-Obtain a token using the official
+For skills that use the bundled API scripts, obtain a token using the official
 [API authorization instructions](https://appmetrica.yandex.com/docs/en/mobile-api/intro/authorization).
 Make `APPMETRICA_OAUTH_TOKEN` available in the environment of the agent and its
 Python processes, using your terminal or the agent application's environment
@@ -52,7 +53,7 @@ arguments.
 Provide the app's numeric AppMetrica ID and your question. The ID is distinct
 from the SDK API key; the Management API documents it as
 [`application.id`](https://appmetrica.yandex.com/docs/en/mobile-api/management/applications/getapplication).
-The agent asks for missing inputs and saves reports at the selected location.
+The agent asks for missing inputs and presents the result or saves reports at the selected location.
 
 Example prompts (replace `123456` with your app ID):
 
@@ -71,8 +72,8 @@ or user identifiers, so redact them before sharing.
 ## Skill structure
 
 - `SKILL.md` — when to use the skill and the workflow to follow.
-- `scripts/` — Python tools for API requests, calculations and report output.
-- `references/` — configuration, methodology and supporting material.
+- `scripts/` (when present) — Python tools for API requests, calculations and report output.
+- `references/` (when present) — configuration, methodology and supporting material.
 
 See each skill for detailed inputs, outputs and diagnostics. For AppMetrica
 service questions, contact
