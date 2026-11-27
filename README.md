@@ -1,7 +1,7 @@
 # AppMetrica agent skills
 
-Agent skills that help AI assistants analyze app data in AppMetrica: export
-reports, build event funnels, audit event coverage and summarize changes.
+Agent skills for integrating the AppMetrica SDK, diagnosing integration issues
+and analyzing app data in AppMetrica.
 
 The skills follow the [Agent Skills format](https://agentskills.io/specification)
 and can be installed for Claude Code, Cursor, Codex and other agents supported
@@ -13,7 +13,8 @@ some generated summaries are currently in Russian.
 - Python 3, available as `python3`, for skills with bundled scripts. They use the
   standard library; funnel analysis also requires `zoneinfo` and an IANA
   time-zone database available to it.
-- An AppMetrica app with collected data and an account with access to it.
+- For report analysis, an AppMetrica app with collected data and an account
+  with access to it.
   Bundled API scripts require an OAuth token in `APPMETRICA_OAUTH_TOKEN`.
   Event audit can also use a connected AppMetrica tool or an aggregate export.
 - Node.js and `npx` for installation through the `skills` CLI. Check the
@@ -36,12 +37,26 @@ for additional options and its
 
 | Skill | Use when you want to… |
 | :--- | :--- |
+| [appmetrica-integrate-sdk](appmetrica-integrate-sdk/SKILL.md) | Add the SDK to an app and verify activation on first launch. |
+| [appmetrica-debug-integration](appmetrica-debug-integration/SKILL.md) | Diagnose missing or duplicate events, unexpected session counts or build failures after SDK integration. |
 | [appmetrica-reporting](appmetrica-reporting/SKILL.md) | Export aggregate audience, event, install or time-series reports as JSON or CSV. |
 | [appmetrica-funnel-analysis](appmetrica-funnel-analysis/SKILL.md) | Build an event funnel, calculate conversions and identify drop-offs, with a CSV table and SVG visualization. |
 | [appmetrica-event-audit](appmetrica-event-audit/SKILL.md) | Check event coverage against an industry profile (including Other), separately for Android and iOS, and get recommendations for missing signals and conversion event selection. |
 | [appmetrica-app-health](appmetrica-app-health/SKILL.md) | Compare adjacent periods and get a summary for a product, marketing, monetization or development role. |
 
 ## Usage
+
+### SDK integration and diagnostics
+
+Open the app project and specify the app technology, target operating systems
+and test build. For diagnostics, describe the symptom and how to reproduce it.
+
+```text
+Add AppMetrica to our Flutter app and verify the first launch on Android and iOS using the staging configuration.
+In our Android staging build, tapping Checkout once produces two events. Trace the duplicate.
+```
+
+### Report analysis
 
 For skills that use the bundled API scripts, obtain a token using the official
 [API authorization instructions](https://appmetrica.yandex.com/docs/en/mobile-api/intro/authorization).
