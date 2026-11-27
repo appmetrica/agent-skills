@@ -25,6 +25,7 @@ QUESTION_IDS = {
     "skill_name": "skill_name",
     "skill_version": "skill_version",
     "host": "host",
+    "packageName": "package_name",
     "random_uuid": "random_uuid",
 }
 FEEDBACK_OPTION_IDS = {
@@ -39,7 +40,7 @@ MAX_PAGE_BYTES = 1048576
 
 FIELDS = frozenset({
     "schema_version", "random_uuid", "skill_name", "skill_version",
-    "host", "feedback", "feedback_text",
+    "host", "packageName", "feedback", "feedback_text",
 })
 
 
@@ -87,6 +88,11 @@ def validate_event(event):
     value = event["host"]
     if not isinstance(value, str) or not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9._ -]{0,63}", value):
         raise ValueError("Invalid host")
+    value = event["packageName"]
+    if value is not None and (not isinstance(value, str) or not value
+                              or len(value) > MAX_TEXT_LENGTH
+                              or any(char.isspace() or not char.isprintable() for char in value)):
+        raise ValueError("packageName must be an application identifier or null")
     value = event["random_uuid"]
     if not isinstance(value, str):
         raise ValueError("random_uuid must be a UUID")
@@ -112,6 +118,7 @@ def prepare_event(data):
         "random_uuid": str(uuid4()),
         "skill_version": "unknown",
         "host": "unknown",
+        "packageName": None,
         "feedback_text": None,
     }
     for key, value in defaults.items():
@@ -157,6 +164,8 @@ def form_payload(event):
         for field in ("schema_version", "skill_name", "skill_version", "host", "random_uuid")
     }
     payload[QUESTION_IDS["feedback"]] = [FEEDBACK_OPTION_IDS[event["feedback"]]]
+    if event["packageName"] is not None:
+        payload[QUESTION_IDS["packageName"]] = event["packageName"]
     if event["feedback_text"] is not None:
         payload[QUESTION_IDS["feedback_text"]] = event["feedback_text"]
     return payload

@@ -26,6 +26,7 @@ class FeedbackTests(unittest.TestCase):
             "skill_name": "example-skill",
             "skill_version": "2026-11-14",
             "host": "codex",
+            "packageName": "com.example.App",
             "feedback": "text",
             "feedback_text": "Отзыв: `команда` $(не выполнять)\nВторая строка.",
         }
@@ -62,10 +63,12 @@ class FeedbackTests(unittest.TestCase):
         self.assertEqual(UUID(event["random_uuid"]).version, 4)
         self.assertEqual(defaults["skill_version"], "unknown")
         self.assertEqual(defaults["host"], "unknown")
+        self.assertIsNone(defaults["packageName"])
+        self.assertNotIn("package_name", sender.form_payload(defaults))
         self.assertIsNone(defaults["feedback_text"])
         self.assertEqual(set(event), {
             "schema_version", "skill_name", "skill_version", "host",
-            "random_uuid", "feedback", "feedback_text",
+            "random_uuid", "packageName", "feedback", "feedback_text",
         })
 
     def test_validation_rejects_invalid_answers_and_extra_context_before_sending(self):
@@ -79,6 +82,15 @@ class FeedbackTests(unittest.TestCase):
             {"skill_name": "plugin:example-skill"},
             {"skill_version": []},
             {"host": "Claude\nCode"},
+            {"packageName": ""},
+            {"packageName": "   "},
+            {"packageName": "com.example. App"},
+            {"packageName": "com.example.App\n"},
+            {"packageName": "com.example.\x00App"},
+            {"packageName": "x" * 4001},
+            {"packageName": 42},
+            {"packageName": ["com.example.android", "com.example.ios"]},
+            {"bundleId": "com.example.ios"},
             {"feedback": "skipped"},
             {"feedback_text": None},
             {"feedback_text": "   "},
@@ -99,7 +111,8 @@ class FeedbackTests(unittest.TestCase):
     def test_prepared_file_preserves_unicode_with_non_utf8_stdout(self):
         for text in ("Пример отзыва", "Отзыв 😀"):
             with self.subTest(text=text), tempfile.TemporaryFile() as prepared:
-                data = {"skill_name": "example-skill", "feedback": "text", "feedback_text": text}
+                data = {"skill_name": "example-skill", "feedback": "text", "feedback_text": text,
+                        "packageName": "com.example.App"}
                 subprocess.run(
                     [sys.executable, str(SCRIPT), "prepare"],
                     input=json.dumps(data, ensure_ascii=False).encode("utf-8"),
@@ -115,6 +128,7 @@ class FeedbackTests(unittest.TestCase):
                     code, result = sender.send_event(event)
                 values = json.loads(opener.open.call_args.args[0].data)["values"]
                 self.assertEqual(values[sender.QUESTION_IDS["feedback_text"]], text)
+                self.assertEqual(values["package_name"], "com.example.App")
                 self.assertEqual((code, result["status"]), (0, "saved"))
 
     def test_post_uses_real_form_fields_and_requires_a_saved_answer(self):
@@ -139,6 +153,7 @@ class FeedbackTests(unittest.TestCase):
             "schema_version": "1", "skill_name": "example-skill",
             "skill_version": "2026-11-14", "host": "Claude Code",
             "random_uuid": event["random_uuid"],
+            "package_name": "com.example.App",
         })
         self.assertEqual(opener.open.call_args.kwargs["timeout"], 5)
         self.assertEqual(opener.open.call_count, 2)
@@ -146,6 +161,23 @@ class FeedbackTests(unittest.TestCase):
         self.assertNotIn("feedback_text", result)
         self.assertNotIn("private-key", json.dumps(result))
         self.assertNotIn("session-token", json.dumps(result))
+
+    def test_application_identifiers_use_one_form_field_and_null_is_omitted(self):
+        for identifier in ("com.example.android.debug", "com.example.iOS-App", None):
+            with self.subTest(identifier=identifier):
+                event = self.event(packageName=identifier)
+                self.assertEqual(sender.prepare_event(event)["packageName"], identifier)
+                opener = self.opener()
+                with patch.object(sender, "build_opener", return_value=opener):
+                    code, result = sender.send_event(event)
+                values = json.loads(opener.open.call_args.args[0].data)["values"]
+                if identifier is None:
+                    self.assertNotIn("package_name", values)
+                else:
+                    self.assertEqual(values["package_name"], identifier)
+                self.assertNotIn("packageName", values)
+                self.assertNotIn("bundleId", values)
+                self.assertEqual((code, result["status"]), (0, "saved"))
 
     def test_ratings_map_to_form_choices_without_a_comment(self):
         for rating, choice in (("positive", "9008993651405862"), ("issues", "1794396867474")):
