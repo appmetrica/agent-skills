@@ -1,123 +1,127 @@
 ---
 name: appmetrica-integrate-sdk
 description: >-
-  Подключает AppMetrica SDK к нативному Android или iOS приложению либо приложению
-  на Flutter, React Native или Unity по актуальной официальной документации
-  и проверяет первый запуск.
-  Используй при добавлении AppMetrica, настройке её активации или проверке
-  первоначального подключения.
+  Integrate the AppMetrica SDK into a native Android or iOS app or an app
+  built with Flutter, React Native, or Unity using current official documentation,
+  and verify the first launch.
+  Use when adding AppMetrica, configuring activation, or verifying
+  an initial integration.
 metadata:
   version: "2026-11-14"
 ---
 
-# Подключение AppMetrica SDK
+# Integrate the AppMetrica SDK
 
-## Определи место интеграции
+Use the user's language for questions and replies unless they request another language.
+Translate sample wording, including quoted prompts, answer choices, and message templates,
+while preserving its meaning. Keep commands, identifiers, and API values exactly as written.
 
-Определи технологию приложения: нативный Android, нативный iOS, Flutter,
-React Native или Unity. Отдельно установи целевые ОС в рамках запроса.
-Найди целевой модуль приложения, язык, способ управления зависимостями,
-точку запуска и существующий слой аналитики. Проверь зависимости и точки
-активации в коде приложения и нативной части, чтобы избежать повторного
-подключения и активации AppMetrica.
+## Identify where to integrate
 
-При первом подключении выясни, есть ли на каждой целевой ОС пользователи версии
-без SDK. Если есть, найди признак предыдущего запуска, который сохраняет эта
-версия и который доступен до активации. По документации выбранного SDK или
-плагина определи, как учесть этот признак при первой активации. Если надёжный
-признак неизвестен, уточни его у разработчика приложения.
+Identify the application technology: native Android, native iOS, Flutter,
+React Native, or Unity. Separately establish which operating systems are in scope.
+Identify the target application module, language, dependency manager,
+startup entry point, and existing analytics layer. Check dependencies and
+activation points in both application and native code to avoid adding
+or activating AppMetrica twice.
 
-Сохраняй выбранную пользователем версию SDK или плагина и принятый в проекте
-способ управления зависимостями. Для плагинов установи их версию и фактически
-разрешённые версии нативных SDK, если они доступны в зависимостях проекта.
+For a first integration, determine whether each target OS has users of a version
+without the SDK. If so, identify a marker of a previous launch that the older
+version persists and that can be read before activation. Consult the selected SDK
+or plugin documentation to determine how to account for this marker at first
+activation. If no reliable marker is known, ask the app developer.
 
-## Получи сведения из документации
+Preserve the SDK or plugin version chosen by the user and the project's
+dependency management approach. For plugins, establish the plugin version and
+the resolved native SDK versions when available in project dependencies.
 
-При каждом использовании скилла до рекомендаций или изменений прочитай
-актуальную официальную документацию AppMetrica на английском языке
-(`https://appmetrica.yandex.com/docs/en/`) для выбранной технологии:
+## Consult the documentation
 
-- [Android](references/android.md) — страницы для начала поиска.
-- [iOS](references/ios.md) — страницы для начала поиска.
-- [Flutter](references/flutter.md) — страницы для начала поиска.
-- [React Native](references/react-native.md) — страницы для начала поиска.
-- [Unity](references/unity.md) — страницы для начала поиска.
+Every time you use this skill, before making recommendations or changes, read
+the current official English AppMetrica documentation
+(`https://appmetrica.yandex.com/docs/en/`) for the selected technology:
 
-Для Flutter, React Native и Unity начни с документации соответствующего плагина.
-Его доступные методы, настройки и совместимость проверяй для выбранной версии
-плагина. К документации нативных SDK обращайся, когда инструкция плагина
-или задача требует настройки нативной части; учитывай версии SDK в проекте.
+- [Android](references/android.md) documentation starting points.
+- [iOS](references/ios.md) documentation starting points.
+- [Flutter](references/flutter.md) documentation starting points.
+- [React Native](references/react-native.md) documentation starting points.
+- [Unity](references/unity.md) documentation starting points.
 
-Все сведения о зависимостях, версиях, модулях, методах, параметрах, значениях
-по умолчанию, порядке вызовов и поведении SDK бери только из официальной
-документации, прочитанной в текущей задаче. Это относится и к инициализации,
-согласию на отправку данных, сессиям, процессам, репортерам и диагностике.
-Не подставляй сведения из памяти модели, прошлых задач или локальных пересказов.
-Поисковая выдача помогает найти страницу, но не заменяет чтение её содержимого.
+For Flutter, React Native, and Unity, start with the relevant plugin documentation.
+Verify available methods, settings, and compatibility for the selected plugin
+version. Consult the native SDK documentation when the plugin instructions
+or task require native configuration. Account for the project's SDK versions.
 
-Переходи по ссылкам документации к нужным разделам, справочникам API,
-истории изменений и руководствам по миграции. Для каждого используемого
-метода и решения о поведении SDK найди подтверждающий раздел и проверь его
-применимость к выбранной версии SDK или плагина. Пример с номером версии
-не подтверждает, что это последний релиз. При выборе новой версии используй
-документированные сведения о релизах и совместимости.
+Use only official documentation read during the current task for information
+on dependencies, versions, modules, methods, parameters, defaults, call order,
+and SDK behavior. This also applies to initialization, consent to send data,
+sessions, processes, reporters, and diagnostics.
+Do not rely on model memory, previous tasks, or local summaries.
+Use search results to locate pages, then read the pages themselves.
 
-Код приложения используй для понимания существующей интеграции и выбора
-места изменений; он не заменяет документацию о поведении SDK. Если код
-расходится с документацией, явно опиши расхождение. Если документация недоступна,
-неполна или её применимость к версии не установлена, сообщи, каких сведений
-не хватает, и запроси доступ или содержимое официальной страницы. Продолжай
-независимое изучение проекта, но не добавляй неподтверждённые вызовы и настройки
-и не представляй предположение как правило работы SDK.
+Follow documentation links to the relevant sections, API references,
+changelogs, and migration guides. For each method you use and each decision
+based on SDK behavior, locate a supporting section and verify that it applies
+to the selected SDK or plugin version. A version in an example does not
+establish the latest release. When selecting a new version, use documented
+release and compatibility information.
 
-Уточни SDK API key и окружение, если их нельзя установить из конфигурации.
-При отсутствии ключа подготовь подключение через существующий механизм
-конфигурации и явно укажи, что запуск с реальными данными пока не выполнен.
+Use application code to understand the existing integration and decide where
+to make changes. Use documentation to establish SDK behavior. If the code
+differs from the documentation, describe the discrepancy. If the documentation
+is unavailable, incomplete, or of uncertain applicability to the version, identify
+the missing information and request access or the contents of the official page.
+Continue independent project inspection. Avoid unverified calls or settings,
+and never present an assumption as established SDK behavior.
 
-## Подключи и активируй
+Ask for the SDK API key and environment if the configuration does not identify them.
+If the key is unavailable, prepare the integration using the existing configuration
+mechanism and explicitly state that a run with real data is still pending.
 
-Добавь необходимые зависимости и инициализацию в существующую архитектуру
-приложения по прочитанной документации выбранной версии SDK или плагина.
-Порядок настройки, активации и вызовов аналитики определяй по соответствующим
-разделам документации с учётом запуска компонентов приложения.
+## Integrate and activate
 
-Используй существующее решение приложения о согласии на отправку данных и
-выборе дополнительных возможностей. Новое подключение должно соблюдать
-эти настройки документированным способом. Подтверди по документации выбранной
-версии, как должны работать сессии и необходимые задаче возможности SDK.
+Add the required dependencies and initialization within the existing application
+architecture, following the documentation you read for the selected SDK or plugin version.
+Determine the order of configuration, activation, and analytics calls from the relevant
+documentation, accounting for how application components start.
 
-Для полной проверки приложения используй тестовую конфигурацию с тестовым
-API key. Возможность и охват выбранного способа проверки, включая использование
-дополнительного репортера, сначала установи по документации.
+Respect the app's existing decisions about consent to send data and the use of
+optional features. Apply those settings to the new integration in the documented way.
+Verify the expected behavior of sessions and any features required by the task
+against the documentation for the selected version.
 
-## Проверь результат
+For end-to-end verification, use a test configuration with a test API key.
+First consult the documentation to establish the capabilities and coverage of
+the verification method, including any use of an additional reporter.
 
-Выполни подходящую сборку целевого модуля/таргета для каждой выбранной ОС.
-Если запуск приложения доступен, воспроизведи на каждой ОС запуск и один
-согласованный аналитический сценарий в тестовом окружении. Зафиксируй версию
-приложения, время, источник данных и ожидаемый результат.
+## Verify the result
 
-Для ОС с существующей аудиторией проверь два сценария отдельно. В первом запусти
-приложение с SDK после чистой установки и проверь по отчёту или API, что учтён
-новый пользователь. Во втором запусти версию без SDK, обнови её с сохранением
-данных и запусти версию с SDK. Найди в отчёте или API контрольное событие или
-начало сессии именно этого запуска. Затем проверь, что этого пользователя
-после обновления не учли как нового. Если данные запуска подтвердить не удалось,
-отметь результат проверки обновления как неподтверждённый.
+Build the relevant module or target for every selected OS.
+If you can run the app, reproduce a launch and one agreed analytics scenario
+in the test environment on each OS. Record the application version, time,
+data source, and expected result.
 
-Поступление данных подтверждай отчётом или разрешённым чтением API того же
-приложения и интервала. Ожидаемое поведение установки, пользователей, сессий
-и событий сформулируй по прочитанным разделам документации для этого сценария.
+For each OS with existing users, check two scenarios separately. First, launch
+the SDK-enabled app after a clean install and verify in a report or via the API
+that a new user was counted. Second, launch the version without the SDK, update
+it while preserving its data, and launch the SDK-enabled version. Locate a control
+event or session start from that specific launch in the report or API. Then verify
+that the user was not counted as new after updating. If you cannot confirm data
+from that launch, mark the update scenario as unverified.
 
-Если доступа к устройству или отчётам нет, завершай доступные изменения и
-дай конкретный способ проверки. Для каждой выбранной ОС отдельно укажи,
-что подтверждено сборкой, что наблюдалось при запуске и что действительно
-появилось в AppMetrica. Отметь ОС, для которых проверка не выполнена.
+Confirm data receipt using a report or an authorized API read for the same app
+and time interval. Derive expected install, user, session, and event behavior
+from the documentation you read for this scenario.
 
-В результате сообщи технологию приложения, целевые ОС, версию SDK или плагина
-и подтверждённые версии его нативных зависимостей, изменённые файлы,
-способ передачи ключа и достигнутый уровень проверки. Для задачи только
-объяснить подключение подготовь инструкции без изменения проекта. Приведи
-ссылки на английские версии прочитанных разделов рядом с обоснованием
-использованных методов и поведения SDK; укажи дату обращения и выбранную версию. Неподтверждённые
-вопросы перечисли явно.
+If device or report access is unavailable, complete the changes you can and
+give concrete verification steps. For each selected OS, report separately what
+the build confirmed, what you observed at runtime, and what appeared in AppMetrica.
+Identify any OS for which verification is pending.
+
+Report the application technology, target OSes, SDK or plugin version, confirmed
+native dependency versions, changed files, how the key is supplied, and the
+verification achieved. For explanation-only requests, provide instructions
+without editing the project. Cite the English documentation sections you read
+alongside the rationale for each method and SDK behavior. Include the access
+date and selected version. Explicitly list any questions that remain
+unverified.

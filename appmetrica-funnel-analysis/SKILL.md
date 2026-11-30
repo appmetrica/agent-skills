@@ -1,40 +1,44 @@
 ---
 name: appmetrica-funnel-analysis
 description: >-
-  Анализ воронок AppMetrica по последовательности событий с таблицей конверсий и SVG. Используй для
-  построения, пересчёта, сравнения и разбора воронок. Для одиночного агрегированного отчёта
-  используй appmetrica-reporting.
+  Analyze AppMetrica event sequences as funnels with a conversion table and SVG. Use to
+  build, recalculate, compare, and investigate funnels. For a single aggregate report,
+  use appmetrica-reporting.
 metadata:
   version: "2026-11-23"
 ---
 
-# Анализ воронок AppMetrica
+# AppMetrica funnel analysis
 
-Собирай параметры воронки по одному вопросу за раз, затем запускай воспроизводимый расчёт через `scripts/funnel.py`. Logs API отдаёт пользовательские события, старты сессий и E-commerce-действия. Для режима `users` тип сессии определяется по наличию соответствующего старта активной сессии; Reporting API нужен для сегментов и резервной классификации офлайн-выгрузок.
+Use the user's language for questions and replies unless they request another language.
+Translate sample wording, including quoted prompts, answer choices, and message templates,
+while preserving its meaning. Keep commands, identifiers, and API values exactly as written.
 
-## Входные данные
+Collect funnel parameters one question at a time, then run a reproducible calculation with `scripts/funnel.py`. The Logs API provides custom events, session starts, and E-commerce actions. In `users` mode, the presence of a matching active session start determines the session type. The Reporting API provides segments and fallback classification for offline exports.
 
-Для запросов к API требуется Python 3 и переменная окружения `APPMETRICA_OAUTH_TOKEN`. Проверка по подготовленным файлам не требует токена.
+## Inputs
 
-Не спрашивай повторно то, что пользователь уже сообщил. За один ход уточняй только один следующий неизвестный параметр:
+API requests require Python 3 and the `APPMETRICA_OAUTH_TOKEN` environment variable. Checking prepared files requires no token.
 
-1. ID приложения.
-2. Период.
-3. Шаги по порядку: название шага, события OR и фильтры параметров для каждого события.
-4. Разрешены ли произвольные события между шагами.
-5. Должны ли все шаги произойти в одной сессии, или переход между сессиями допустим. Не называй это временным ограничением: сессия — отдельное условие связывания событий.
-6. Спроси конкретно: «Сколько времени максимум может пройти между первым и последним шагом — например, 30 минут, 24 часа, 7 дней или без ограничения?» Не используй здесь слова «сессия» и «прохождение»: пользователь уже отдельно ответил, можно ли переходить между сессиями.
-7. Спроси без дополнительных трактовок: «Считать по пользователям или по девайсам?» В расчёте сохрани выбранную семантику: `users` учитывает только foreground-события, `devices` — foreground и background.
-8. Сегмент; явное отсутствие сегмента тоже является ответом.
+Skip inputs already supplied. Ask for just the next unknown parameter per turn:
 
-Перед запросами покажи собранную конфигурацию и попроси подтвердить её. Шаг завершён, когда каждый пункт известен и подтверждён.
+1. Application ID.
+2. Period.
+3. Ordered steps, including each step's name, alternative events (OR), and parameter filters for each event.
+4. Whether arbitrary events may occur between steps.
+5. Whether all steps must occur in one session or can span sessions. Describe this as a condition for linking events, independent of the time limit.
+6. Ask specifically, “How much time can elapse between the first and last steps: for example, 30 minutes, 24 hours, 7 days, or no limit?” Avoid the words “session” and “completion” here. The user has already answered whether steps can span sessions.
+7. Ask simply, “Count users or devices?” Preserve the selected semantics: `users` includes foreground events only, and `devices` includes both foreground and background events.
+8. Segment. An explicit choice of no segment is also an answer.
 
-## Порядок работы
+Before making requests, show the collected configuration and ask for confirmation. Proceed once every item is known and confirmed.
 
-Все команды ниже запускай из каталога этого скилла; относительные пути отсчитываются от него. Пути `/absolute/path/...` замени абсолютными путями к входным файлам и результатам.
+## Workflow
 
-1. Создай JSON-конфигурацию по [схеме конфигурации](references/config.md).
-2. Запусти:
+Run the commands below from this skill's directory. Resolve relative paths from there. Replace `/absolute/path/...` with absolute input and output paths.
+
+1. Create a JSON configuration following the [configuration schema](references/config.md).
+2. Run:
 
    ```bash
    python3 scripts/funnel.py \
@@ -42,7 +46,7 @@ metadata:
      --output-dir /absolute/path/funnel-result
    ```
 
-3. Для безопасной проверки без API передай подготовленные файлы:
+3. To check safely without calling the API, provide prepared files:
 
    ```bash
    python3 scripts/funnel.py \
@@ -53,36 +57,36 @@ metadata:
      --output-dir /absolute/path/funnel-result
    ```
 
-   `--segment-classification-json` нужен только при непустом `segment_filter`.
+   `--segment-classification-json` is required only when `segment_filter` is nonempty.
 
-4. Проверь `result.json`: `data_quality.sampled` должен быть `false`; `data_quality.classification_ambiguities`, `data_quality.classification_missing`, `data_quality.classification_count_mismatch`, `data_quality.segment_partial_keys` и `data_quality.segment_extra_rows` должны быть равны `0`. Для `users` также проверь наличие `session_classified_foreground` и `session_classified_background`. Каждый элемент `data_quality.completeness_checks` должен иметь `ratio >= 0.995`: меньшая доля означает, что Logs-выгрузка неполна, и скрипт сам остановит расчёт. Если `warnings.same_second_groups > 0`, сообщи диапазоны `count`–`count_upper`, а не одно точное число.
-5. Открой `summary.md`, `funnel.csv` и `funnel.svg`. Расчёт завершён, когда файлы существуют, числа в трёх форматах совпадают, а вывод называет самую большую абсолютную и относительную просадку.
+4. Inspect `result.json`. `data_quality.sampled` must be `false`. `data_quality.classification_ambiguities`, `data_quality.classification_missing`, `data_quality.classification_count_mismatch`, `data_quality.segment_partial_keys`, and `data_quality.segment_extra_rows` must all be `0`. For `users`, also check that `session_classified_foreground` and `session_classified_background` are present. Each entry in `data_quality.completeness_checks` must satisfy `ratio >= 0.995`. A lower ratio indicates an incomplete Logs API export and the script stops the calculation. If `warnings.same_second_groups > 0`, report ranges from `count` to `count_upper` instead of a single exact count.
+5. Open `summary.md`, `funnel.csv`, and `funnel.svg`. Finish when the files exist, the numbers agree across all three formats, and the result identifies the largest absolute and relative drops.
 
-## Результат
+## Output
 
-Сообщи:
+Report the following:
 
-- конфигурацию расчёта;
-- значение выбранной метрики на каждом шаге;
-- относительную и абсолютную конверсию;
-- главный провал воронки;
-- ограничения данных: семплирование, неоднозначные события одной секунды, неполная классификация или задержка данных;
-- ссылки на таблицу, резюме и SVG.
+- The calculation configuration.
+- The chosen metric at each step.
+- Relative and absolute conversion.
+- The largest drop in the funnel.
+- Data limitations, including sampling, events with ambiguous order within one second, incomplete classification, or delayed data.
+- Links to the table, summary, and SVG.
 
-Сырые идентификаторы устройств в ответ не включай.
+Exclude raw device identifiers from the response.
 
-## Ограничения
+## Limitations
 
-- Единица связывания и подсчёта — уникальный `appmetrica_device_id`.
-- Режим `devices` учитывает foreground- и background-сессии.
-- Режим `users` учитывает только события foreground-сессий.
-- Один шаг может содержать несколько событий через OR; у события могут быть фильтры по `event_json`.
-- Для запуска приложения используй источник `session_start` и событие `start`; для E-commerce-покупки — источник `ecommerce` и событие `purchase`.
-- Окно одно на всю воронку: от события первого шага до текущего достигнутого шага.
-- Режим одной сессии связывает события по устройству, установке, `session_id` и типу сессии; окно продолжает действовать.
-- Флаг событий между шагами один на всю воронку.
-- Не подменяй отсутствующий параметр молчаливым дефолтом и не выдавай семплированный или неоднозначный результат за точный.
+- Link and count by unique `appmetrica_device_id`.
+- `devices` includes foreground and background sessions.
+- `users` includes only events from foreground sessions.
+- A step can match multiple events through OR. Each event may have filters on `event_json`.
+- For app launches use source `session_start` and event `start`. For E-commerce purchases use source `ecommerce` and event `purchase`.
+- One window applies to the entire funnel, from the first step's event to the current step reached.
+- Single-session mode links events by device, installation, `session_id`, and session type. The time window still applies.
+- One setting controls intermediate events for the entire funnel.
+- Never silently default a missing parameter or present sampled or ambiguous results as exact.
 
-## Диагностика
+## Troubleshooting
 
-При ошибках API, неполной выгрузке или неоднозначном порядке событий открой [методологию и диагностику](references/methodology.md). Она описывает семплирование, классификацию, ограничения Logs API и условия остановки расчёта.
+For API errors, incomplete exports, or ambiguous event order, consult the [methodology and troubleshooting guide](references/methodology.md). It covers sampling, classification, Logs API limitations, and the conditions that stop a calculation.

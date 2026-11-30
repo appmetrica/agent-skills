@@ -1,58 +1,62 @@
 ---
 name: appmetrica-app-health
 description: >-
-  Сводка состояния приложения AppMetrica по роли пользователя со сравнением двух соседних периодов.
-  Используй для вопросов «как дела в приложении», «что изменилось» и регулярной проверки состояния.
-  Для произвольной разовой выгрузки используй appmetrica-reporting.
+  Summarize app health in AppMetrica for the user's role by comparing two consecutive periods.
+  Use for questions such as “How is the app doing?” or “What changed?” and for regular health checks.
+  For an ad hoc data export, use appmetrica-reporting.
 metadata:
   version: "2026-11-23"
 ---
 
-# Сводка состояния приложения AppMetrica
+# App health summary in AppMetrica
 
-Подготовь персональную сводку AppMetrica: выбери данные по роли пользователя, немедленно выгрузи их, сравни два соседних периода и подтверди выводы данными. Не ограничивайся меню доступных отчётов.
+Use the user's language for questions and replies unless they request another language.
+Translate sample wording, including quoted prompts, answer choices, and message templates,
+while preserving its meaning. Keep commands, identifiers, and API values exactly as written.
 
-Наборы метрик и их смысл описаны в [матрице ролей](references/role-matrix.md).
+Prepare a personalized summary. Select data for the user's role, fetch it immediately, compare two consecutive periods, and support your conclusions with data. Go beyond listing available reports.
 
-## Входные данные
+See the [role matrix](references/role-matrix.md) for metric sets and their interpretation.
 
-Для скриптов требуется Python 3. Для запросов к публичному API нужен скилл [appmetrica-reporting](../appmetrica-reporting/SKILL.md), установленный рядом с этим каталогом, и переменная окружения `APPMETRICA_OAUTH_TOKEN`. Токен не помещай в команды, вывод или артефакты.
+## Inputs
 
-Нужны:
+The scripts require Python 3. Public API requests require the [appmetrica-reporting](../appmetrica-reporting/SKILL.md) skill installed alongside this directory and the `APPMETRICA_OAUTH_TOKEN` environment variable. Keep the token out of commands, output, and artifacts.
 
-1. `app_id` приложения.
-2. Роль: `product`, `marketing`, `monetization` или `developer`.
-3. Период. По умолчанию — последние 7 завершённых календарных дней против предшествующих 7 дней; текущий неполный день не включай.
-4. Для монетизации — валюта.
+Collect the following inputs:
 
-Если данных не хватает, задавай вопросы строго по одному и жди ответ после каждого:
+1. The application's `app_id`.
+2. The user's role: `product`, `marketing`, `monetization`, or `developer`.
+3. The period. By default, compare the last 7 complete calendar days with the preceding 7 days. Exclude the current incomplete day.
+4. For monetization, the currency.
 
-1. Сначала приложение: «Какой `app_id` проверяем?»
-2. Затем роль: «В какой роли смотреть приложение: продукт/аналитика, маркетинг, монетизация или разработка/QA?»
-3. Затем период: «Берём последние 7 полных дней против предыдущих 7 или другой период?»
-4. Только для монетизации, если валюта всё ещё неизвестна: «В какой валюте смотреть монетизацию?»
+Ask for missing inputs one at a time, waiting for each answer:
 
-Не объединяй два вопроса в одном сообщении. Даже если можно применить значение по умолчанию, сначала предложи его отдельным вопросом о периоде. Уже явно переданные пользователем значения повторно не спрашивай.
+1. Start with the app. “Which `app_id` should I check?”
+2. Then ask about the role. “Which perspective should I use: product/analytics, marketing, monetization, or development/QA?”
+3. Then ask about the period. “Should I compare the last 7 complete days with the previous 7, or use a different period?”
+4. For monetization only, if the currency is still unknown, ask “Which currency should I use?”
 
-## Порядок работы
+Never combine two questions in one message. Even when the default period would work, offer it in a separate question first. Skip questions the user has explicitly answered.
 
-Все команды ниже запускай из каталога этого скилла; относительные пути отсчитываются от него. Пути `/absolute/path/...` замени абсолютными путями к входным файлам и результатам. Скрипт `../appmetrica-reporting/scripts/report.py` расположен в соседнем каталоге Reporting.
+## Workflow
 
-### 1. Зафиксируй охват
+Run all commands below from this skill's directory. Resolve relative paths from there. Replace `/absolute/path/...` with absolute paths to the inputs and outputs. The reporting script, `../appmetrica-reporting/scripts/report.py`, is in the sibling skill.
 
-Назови приложение, роль и два сравниваемых периода. Пользователя не проси выбирать отчёты: их определяет роль.
+### 1. Establish the scope
 
-### 2. Подготовь запросы
+State the application, role, and both comparison periods. Select reports based on the role without asking the user to choose them.
 
-Прочитай соответствующий раздел [матрицы ролей](references/role-matrix.md).
+### 2. Prepare requests
 
-- Один запрос — один namespace. Никогда не смешивай метрики с разными префиксами.
-- Не придумывай название метрики. Если доступна нативная метаинформация AppMetrica, сначала проверь метрики через неё.
-- Если нативной метаинформации нет, используй только перечисленные в матрице метрики и обрабатывай отказ API как отсутствие покрытия, а не как нулевое значение.
-- Если доступны нативные инструменты `appmetrica_user_info`, `appmetrica_namespace_data`, `appmetrica_retention_data` и `appmetrica_insight_data`, предпочти их: сначала контекст пользователя, затем запросы последовательно по namespace, retention и insights.
-- Иначе используй соседний скилл `appmetrica-reporting`, вызывая `../appmetrica-reporting/scripts/report.py` отдельно для текущего и предыдущего периода.
+Read the relevant section of the [role matrix](references/role-matrix.md).
 
-Пример публичного запроса без разрезов. `APP_ID` — ID приложения, `DATE_FROM` и `DATE_TO` — даты выбранного периода в формате `YYYY-MM-DD`; повтори запрос для предыдущего периода с отдельным выходным файлом:
+- Use one namespace per request. Never mix metrics with different prefixes.
+- Never invent metric names. Check metrics against native AppMetrica metadata first when available.
+- Without native metadata, use only metrics listed in the matrix. Treat an API rejection as missing coverage, never as a zero value.
+- Prefer the native tools `appmetrica_user_info`, `appmetrica_namespace_data`, `appmetrica_retention_data`, and `appmetrica_insight_data` when available. Fetch the user context first, then query each namespace in turn, followed by retention and insights.
+- Otherwise, use the sibling `appmetrica-reporting` skill and run `../appmetrica-reporting/scripts/report.py` separately for the current and previous periods.
+
+This public API example uses no dimensions. Replace `APP_ID` with the application ID and `DATE_FROM` and `DATE_TO` with dates in `YYYY-MM-DD` format. Repeat for the previous period using a separate output file.
 
 ```bash
 python3 ../appmetrica-reporting/scripts/report.py \
@@ -63,9 +67,9 @@ python3 ../appmetrica-reporting/scripts/report.py \
   --output /absolute/path/appmetrica-current.json
 ```
 
-### 3. Сравни периоды
+### 3. Compare periods
 
-Для одинакового набора метрик сравни totals двух выгрузок:
+Compare the totals for the same set of metrics across both exports:
 
 ```bash
 python3 scripts/compare_periods.py \
@@ -73,42 +77,42 @@ python3 scripts/compare_periods.py \
   --previous /absolute/path/appmetrica-previous.json
 ```
 
-Считай относительное изменение как `(current - previous) / abs(previous) * 100`.
+Calculate relative change as `(current - previous) / abs(previous) * 100`.
 
-- При `previous = 0` и `current > 0` пометь метрику как `new`, не рисуй бесконечный процент.
-- Отсутствующие данные пометь `no_data`; не превращай их в ноль.
-- Для долей и процентов дополнительно показывай изменение в процентных пунктах.
-- Учитывай направление: рост пользователей, retention и выручки обычно положителен; рост crashes/errors/ANR — отрицателен.
-- «Заметным» по умолчанию считай изменение не меньше 10% по модулю, но всегда покажи ключевые метрики роли, даже если они стабильны.
+- When `previous = 0` and `current > 0`, mark the metric as `new`. Do not report an infinite percentage.
+- Mark missing data as `no_data`. Never substitute zero.
+- For shares and percentages, also show the change in percentage points.
+- Account for direction. Growth in users, retention, and revenue is usually positive. Increases in crashes, errors, and ANRs are negative.
+- By default, flag changes of at least 10% in either direction. Always show the role's key metrics, even when stable.
 
-### 4. Проверь объяснения
+### 4. Verify explanations
 
-Выводи причины только когда они подтверждаются разрезом, insight или дополнительным отчётом. Корреляцию называй наблюдением. Формулировки «скорее всего» без проверки не используй.
+Report a cause only when a breakdown, insight, or additional report supports it. Describe correlations as observations. Avoid unverified claims such as “most likely.”
 
-Если данных недостаточно, сделай полезную частичную сводку и явно назови пробел: namespace, метрика, период и ошибка API.
+If data is insufficient, provide a useful partial summary. Identify the missing namespace, metric, period, and API error.
 
-## Результат
+## Output
 
-Начинай с результата, не с процесса.
+Lead with the result.
 
 ```markdown
-Итог: <1–3 предложения о состоянии приложения и самом важном изменении>.
+Summary: <1–3 sentences on app health and the most important change>.
 
-| Метрика | Текущий период | Предыдущий | Изменение | Оценка |
+| Metric | Current period | Previous period | Change | Assessment |
 |---|---:|---:|---:|---|
 | ... | ... | ... | ... | 🟢/🟡/🔴 |
 
-Что требует внимания:
+What needs attention:
 
-- <только подтверждённые наблюдения и следующий полезный разрез>
+- <confirmed observations only, and the next useful breakdown>
 
-Покрытие: <какие блоки проверены; какие недоступны и почему>.
+Coverage: <which areas were checked, which were unavailable, and why>.
 ```
 
-Держи основную сводку короткой. Приводи фактические числа и, если нативный инструмент вернул ссылку на интерфейс AppMetrica, прикладывай её к соответствующему наблюдению.
+Keep the main summary short. Include actual numbers. If a native tool returns an AppMetrica UI link, attach it to the corresponding observation.
 
-## Ограничения
+## Limitations
 
-- Публичный Reporting API не предоставляет полный аналог `appmetrica_insight_data` и cohort-retention. Если нативных инструментов нет, вычисляй изменения самостоятельно и честно отмечай отсутствие retention вместо имитации.
-- Namespace `yan:m:` относится к Boost и не воспроизводится публичным Reporting API AppMetrica. Для обычной AppMetrica используй `ym:r2:`; Boost помечай как отдельный неподдержанный источник.
-- Не делай вывод о «здоровье всего приложения», если выгрузилась лишь часть ролевого набора.
+- The public Reporting API does not fully replicate `appmetrica_insight_data` or cohort retention. Without native tools, calculate changes yourself and explicitly mark retention as unavailable.
+- The `yan:m:` namespace belongs to Boost and is unavailable through the public AppMetrica Reporting API. Use `ym:r2:` for standard AppMetrica and mark Boost as a separate, unsupported source.
+- Draw conclusions only about the areas covered if you could fetch only part of the role's data.

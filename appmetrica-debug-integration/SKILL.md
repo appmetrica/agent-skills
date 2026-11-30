@@ -1,148 +1,77 @@
 ---
 name: appmetrica-debug-integration
 description: >-
-  Диагностирует сбои интеграции AppMetrica в нативных Android/iOS, Flutter,
-  React Native и Unity приложениях: события отсутствуют или дублируются,
-  сессии считаются неверно, после подключения SDK не собирается приложение.
-  Используй для поиска причины и запрошенного исправления существующей
-  интеграции.
+  Diagnose AppMetrica integration failures in native Android/iOS, Flutter,
+  React Native, and Unity apps. Use when events are missing or duplicated,
+  session counts, durations, or event associations are incorrect, or an app fails
+  to build after SDK integration.
+  Investigate the cause and fix the existing integration when requested.
 metadata:
   version: "2026-11-14"
 ---
 
-# Диагностика интеграции AppMetrica
+# Diagnose an AppMetrica integration
 
-Установи ожидаемое и наблюдаемое поведение. Для запроса только на объяснение
-исследуй проект и подготовь вывод без изменения приложения. Если исправление
-входит в запрос, выполни минимальную обоснованную правку и повторную проверку.
-Скилл работает самостоятельно и не требует других скиллов для диагностики.
+Use the user's language for questions and replies unless they request another language.
+Translate sample wording, including quoted prompts, answer choices, and message templates,
+while preserving its meaning. Keep commands, identifiers, and API values exactly as written.
 
-## Собери минимальные исходные факты
+Establish the expected and observed behavior. For an explanation-only request, inspect the project and report your findings without changing the app. When asked for a fix, make the smallest justified change and repeat the check. This skill can diagnose an integration independently of other skills.
 
-Прочитай доступные сведения из запроса, проекта и приложенных результатов.
-Не запрашивай их повторно. Зафиксируй только необходимое для данного симптома:
+## Collect the essential facts
 
-- Технология приложения: нативный Android, нативный iOS, Flutter, React Native
-  или Unity; отдельно — затронутые и остальные целевые ОС.
-- Версия приложения, модуль/таргет, вариант сборки и окружение. Для ошибки сборки
-  также команда, первая содержательная ошибка и относящиеся к ней версии toolchain.
-- Версия SDK либо плагина и фактически разрешённые версии нативных SDK на каждой
-  ОС. Различай объявленный диапазон и разрешённую зависимость; неизвестное отметь.
-- Слой аналитики, активация, порядок вызовов, конфигурация отправки, состояние
-  согласия, источник API key и выбранное приложение/репортер AppMetrica.
-- Минимальное воспроизведение: действия, ожидаемый результат, фактический результат,
-  устройство/ОС, время с часовым поясом, относящиеся логи и интервал отчёта.
+Read the request, project, and supplied results before asking for information. Record only what the symptom requires.
 
-Не требуй отчёт для диагностики ошибки компиляции. Если тестового API key нет,
-проверь путь конфигурации и доступную часть кода/сборки; не подставляй чужой,
-производственный или фиктивный ключ. Если доступ к логам, устройству или отчётам
-отсутствует, это ограничение проверки, а не доказательство неисправности SDK.
+- Identify the app technology (native Android, native iOS, Flutter, React Native, or Unity). List affected OSes separately from other target OSes.
+- Record the app version, module or target, build variant, and environment. For build failures, include the command, the first meaningful error, and relevant toolchain versions.
+- Identify the SDK or plugin version and the resolved native SDK versions on each OS. Distinguish declared ranges from resolved versions and mark unknowns.
+- Inspect the analytics layer, activation, call order, transmission settings, consent state, API key source, and selected AppMetrica application or reporter.
+- Record the smallest reproduction: steps, expected and actual results, device and OS, time with time zone, relevant logs, and report interval.
 
-## Установи документированный контракт
+A compilation error does not require a report. Without a test API key, inspect the configuration path and check the available code and build. Never substitute a borrowed, production, or dummy key. Missing access to logs, devices, or reports limits verification and cannot establish an SDK fault.
 
-При каждом выполнении до рекомендаций о SDK или изменений прочитай релевантные
-страницы официальной английской документации AppMetrica по
-[навигации](references/documentation.md). Начни с выбранной технологии и симптома.
-Для плагина проверь его API и совместимость; поведение нативной части сопоставь
-с фактически разрешённой версией SDK отдельно для каждой ОС.
-Поддержку выбранных ОС также установи по документации SDK или плагина.
+## Establish the documented behavior
 
-Сведения о методах, параметрах, зависимостях, порядке вызовов, настройках,
-значениях по умолчанию, сессиях, доставке и отображении бери только из страниц,
-прочитанных в этой задаче. Проверь применимость через справочник API, changelog
-и миграции. Не переноси правила нативного SDK на плагин без подтверждения.
-Поисковые сниппеты, память модели и локальные справочники не заменяют страницу.
+On each invocation, before recommending SDK behavior or making changes, read the relevant official English AppMetrica pages using the [documentation guide](references/documentation.md). Start with the selected technology and symptom. For a plugin, check its API and compatibility. Verify native behavior against the resolved SDK version separately for each OS. Verify OS support in the SDK or plugin documentation as well.
 
-Код приложения объясняет, что настроено и откуда сделаны вызовы. Логи и отчёты
-показывают, что наблюдалось в конкретном запуске. Ни один из этих источников
-сам по себе не устанавливает контракт SDK. Если документация неполна, недоступна,
-противоречива или неясна для версии, обозначь точный пробел, запроси нужный
-официальный раздел и продолжай независимые проверки и разрешённые запросом
-изменения, не зависящие от пробела. Не придумывай настройку или гарантии
-доставки, чтобы закрыть пробел.
+Use only pages read during this task for methods, parameters, dependencies, call order, settings, defaults, sessions, delivery, and reporting behavior. Check applicability against the API reference, changelog, and migration guides. Verify native SDK rules before applying them to plugins. Read the pages themselves instead of relying on snippets, model memory, or local summaries.
 
-## Проверяй гипотезы последовательно
+Application code shows what was configured and where calls originate. Logs and reports show what happened in a particular run. None establishes the SDK contract on its own. If documentation is incomplete, unavailable, contradictory, or unclear for the version, identify the exact gap and request the relevant official section. Continue independent checks and requested changes that do not depend on that information. Never invent settings or delivery guarantees.
 
-Выбери ветку в [проверках по симптомам](references/symptom-checks.md).
-Начни с ближайшего к симптому проверяемого звена, а не со всех настроек SDK сразу.
-Для каждой гипотезы заранее укажи наблюдение, которое её подтвердит или опровергнет,
-выполни минимальную проверку и обнови вывод. Следующую проверку выбирай по результату.
+## Test hypotheses in sequence
 
-Проследи относящуюся к сбою цепочку: разрешённые зависимости → активация и порядок
-вызовов → настройки отправки и согласие → жизненный цикл → вызов события и payload
-→ доставка → выбранный отчёт и его фильтры. Не объявляй позднее звено исправным,
-если проверил только раннее. При ошибке сборки сначала установи её причину;
-недоступный запуск не мешает статическому анализу остальных независимых частей.
+Select the appropriate [symptom checks](references/symptom-checks.md). Start with the verifiable step closest to the symptom. For each hypothesis, identify in advance what observation would confirm or refute it, perform the smallest check, and update the conclusion. Choose the next check based on the result.
 
-Разделяй записи исследования:
+Trace the relevant steps from resolved dependencies through activation and call order, transmission settings and consent, lifecycle, the event call and payload, delivery, and the selected report and filters. Verifying an earlier step cannot establish that a later one succeeded. For build errors, establish the cause of the failure first. Static analysis of independent components can continue when the app cannot run.
 
-| Статус | Содержание |
+Keep separate investigation records:
+
+| Status | What to record |
 | --- | --- |
-| Факт | Конкретное наблюдение, источник/файл, конфигурация и время, если применимо |
-| Гипотеза | Предполагаемая связь с симптомом и проверка, способная её различить |
-| Нет данных | Что неизвестно, какой вывод это ограничивает и как получить минимум данных |
+| Fact | Specific observation, source or file, configuration, and time when applicable |
+| Hypothesis | Proposed link to the symptom and a check that distinguishes it from other explanations |
+| Missing data | What is unknown, which conclusion that limits, and how to obtain the minimum evidence |
 
-Сохраняй архитектуру аналитики, схему событий, выбор окружений и механизм согласий.
-Не включай сбор вопреки решению пользователя и не добавляй повторную активацию
-ради диагностики. Не меняй одновременно версии, таймауты, маршрутизацию и жизненный
-цикл: это мешает определить причину. Диагностические логи или контрольный вызов
-добавляй только в рамках запроса и тестового окружения, по документации версии;
-не включай в них ключи, токены или содержимое пользовательских форм.
+Preserve the analytics architecture, event schema, environment selection, and consent mechanism. Respect the user's collection decision and avoid a second activation for diagnostics. Changing versions, timeouts, routing, and lifecycle together obscures the cause. Add diagnostic logs or a control call only within the request and test environment, following the version's documentation. Exclude keys, tokens, and user form contents.
 
-Причину называй доказанной, когда свидетельства связывают конкретное условие
-с симптомом и проверка различает его с оставшимися объяснениями. Совпадение по
-времени с обновлением SDK или отсутствие строки в отчёте этого не доказывает.
-Подтверждённый дефект в коде и его вклад в наблюдаемый симптом могут иметь
-разный уровень доказанности — сообщи оба.
+Call a cause proven only when the evidence connects a specific condition to the symptom and the check distinguishes it from the remaining explanations. Timing relative to an SDK update or a missing report row alone proves neither. Report the evidence for a code defect separately from the evidence that it caused the observed symptom.
 
-## Исправь в рамках запроса и повтори исходный сценарий
+## Apply the requested fix and repeat the original scenario
 
-Внеси минимальную правку, обоснованную фактами и документацией версии.
-Сохрани принятые зависимости и конфигурацию; обновление SDK делай только когда
-оно обосновано диагнозом и входит в задачу. Для нетривиальной логики добавь
-целевую проверку причины через существующие средства тестирования проекта.
+Make the smallest change justified by the facts and the applicable documentation. Preserve existing dependencies and configuration. Upgrade the SDK only when the diagnosis justifies it and the task includes it. For nontrivial logic, add a focused check for the cause using the project's existing test tools.
 
-После изменения выполни подходящую сборку для каждой выбранной ОС. Перед
-повтором сценария с отправкой аналитики проверь, что SDK или репортер для
-этого вызова настроен на тестовое приложение AppMetrica. Если проверить это
-не удалось или вызов направлен в рабочее приложение, используй имеющиеся логи
-и укажи, что повторная отправка не проверена. При подтверждённом тестовом
-маршруте повтори сценарий, сохранив сопоставимые условия, согласие и окружение.
-Для сессий повтори ту же последовательность foreground/background и интервалы;
-для дублей — то же число действий и повторных callback; для ошибки сборки —
-ту же команду и конфигурацию. Зафиксируй различия до/после и убери временные
-диагностические изменения, которые больше не нужны. Если включал логи AppMetrica,
-проверь, что они отключены в конфигурации поставляемой сборки. Если логирование
-оставлено включённым намеренно, укажи вариант сборки в результате.
+After the change, build for each selected OS. Before repeating a scenario that sends analytics, verify that the SDK or reporter handling that call targets a test AppMetrica application. If you cannot verify the route or the call targets production, use existing logs and report that repeat transmission was not verified. With a confirmed test route, reproduce the scenario under comparable conditions, consent, and environment. For sessions, repeat the same foreground/background sequence and intervals. For duplicates, use the same number of actions and repeated callbacks. For build errors, repeat the same command and configuration. Record before-and-after differences and remove temporary diagnostic changes once unnecessary. If you enabled AppMetrica logging, verify it is disabled in the shipping build configuration. If logging remains enabled intentionally, identify the build variant in the result.
 
-Поступление данных подтверждай в соответствующем тестовом приложении AppMetrica
-за интервал воспроизведения с учётом ОС, версии, часового пояса и фильтров.
-Свяжи запись с конкретным запуском, например по изолированному тестовому
-трафику или разрешённому идентификатору установки. Если источник не позволяет
-установить эту связь, отметь доставку события этого запуска как неподтверждённую.
-Проверь документированное значение метрик, задержки и ограничения выбранного
-источника. Вызов метода, отсутствие ошибки и сообщение о передаче в логе
-не равны подтверждению события в отчёте/API. Если нужна точная кратность или
-типы параметров, проверь, позволяет ли источник их установить.
+Confirm receipt in the corresponding test AppMetrica application during the reproduction interval, accounting for OS, version, time zone, and filters. Link the record to the specific run using, for example, isolated test traffic or an authorized installation identifier. If the source cannot establish this link, mark delivery from that run as unverified. Check documented metric definitions, delays, and source limitations. A method call, absence of errors, or a transmission log alone cannot confirm an event in a report or API. If exact counts or parameter types matter, check that the source can establish them.
 
-Если причина не установлена, дай один конкретный следующий шаг, который
-различает оставшиеся гипотезы, или минимальный запрос данных по шаблону
-из [проверок по симптомам](references/symptom-checks.md). Продолжай доступную
-независимую работу; не заменяй недостающие данные предположением об успехе.
+If the cause remains unknown, give one concrete next step that distinguishes the remaining hypotheses, or make a minimal data request using the [symptom checks](references/symptom-checks.md). Continue any independent work you can verify.
 
-## Выдай результат
+## Report the result
 
-Сообщи симптом, окружение, технологии/ОС и версии с источниками; отдельно —
-доказанную причину, оставшиеся гипотезы и недостающие данные. Перечисли выполненные
-действия, изменённые файлы либо отсутствие правок в режиме объяснения и результат
-повторного воспроизведения. Для каждой целевой ОС заполни матрицу:
+State the symptom, environment, app technology, OSes, and versions with sources. Distinguish the proven cause, remaining hypotheses, and missing evidence. List actions taken, files changed (or that no edits were made for an explanation-only request), and the outcome of repeating the scenario. Fill in one row per target OS:
 
-| ОС / конфигурация | Сборка | Наблюдения при запуске | Данные в AppMetrica |
+| OS / configuration | Build | Runtime observations | AppMetrica data |
 | --- | --- | --- | --- |
-| Каждая целевая ОС | Команда и итоговый результат | Сценарий, время, до/после | Приложение, интервал, отчёт/API и результат |
+| Each target OS | Command and final result | Scenario, time, before/after | Application, interval, report/API, and result |
 
-Успешную сборку отмечай только после завершения команды. Для недоступного или
-не относящегося к проверке уровня напиши «не проверено» и причину; явно перечисли
-непроверенные ОС. Исправленная сборка не доказывает исправление доставки данных.
-Приведи ссылки на прочитанные английские разделы рядом с выводами о SDK,
-дату обращения, применимую версию и ограничения доказательств.
+Mark a build successful only after the command finishes successfully. For an unavailable or inapplicable check, write “not verified” and explain why. Explicitly list unverified OSes. A fixed build alone does not establish that delivery is fixed. Cite the English documentation sections you read alongside SDK conclusions, with the access date, applicable version, and limits of the evidence.

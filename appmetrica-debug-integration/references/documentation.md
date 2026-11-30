@@ -1,98 +1,98 @@
-# Документация для диагностики
+# Documentation for troubleshooting
 
-Используй как навигацию: читай страницы выбранной технологии и симптома,
-затем нужный справочник API, changelog и миграции. Здесь нет постоянных значений
-таймаутов, версий и правил SDK. Если адрес изменился, найди страницу через
-официальную английскую документацию и прочитай её содержимое.
+Use this guide to locate pages for the selected technology and symptom,
+then consult the relevant API reference, changelog, and migration guides.
+Look up current timeouts, versions, and SDK rules there. If a link has moved,
+locate the page in the official English documentation and read it.
 
-## Нативный Android
+## Native Android
 
 - [SDK integration](https://appmetrica.yandex.com/docs/en/sdk/android/analytics/quick-start)
-  — зависимости, требования к сборке и активация.
+  covers dependencies, build requirements, and activation.
 - [Library features](https://appmetrica.yandex.com/docs/en/sdk/android/analytics/android-features)
-  — процессы и особенности работы библиотеки, если они относятся к симптому.
+  covers processes and library behavior when relevant to the symptom.
 - [Usage examples](https://appmetrica.yandex.com/docs/en/sdk/android/analytics/android-operations)
-  — события, payload, согласие/отправка, репортеры и буфер.
+  covers events, payloads, consent, transmission, reporters, and buffering.
 - [Tracking user activity](https://appmetrica.yandex.com/docs/en/sdk/android/analytics/android-listen)
-  — жизненный цикл и сессии.
+  covers lifecycle and sessions.
 - [Logging](https://appmetrica.yandex.com/docs/en/sdk/android/analytics/android-logs)
-  и [Error descriptions](https://appmetrica.yandex.com/docs/en/sdk/android/analytics/android-errors)
-  — получение наблюдений и известные диагностические ветки.
+  and [Error descriptions](https://appmetrica.yandex.com/docs/en/sdk/android/analytics/android-errors)
+  explain how to gather observations and investigate known errors.
 - [Changelog](https://appmetrica.yandex.com/docs/en/sdk/android/changelog-android)
-  — проверь применимость к версии проекта; пример старой ошибки не доказывает
-  ту же причину у текущей сборки.
+  Check applicability to the project version. A documented past failure
+  does not establish the cause in the current build.
 
-Исходные факты: вариант Gradle-сборки, разрешённые зависимости, итоговый manifest,
-активация и вызовы аналитики в приложении, логи соответствующего процесса/запуска.
+Gather the Gradle build variant, resolved dependencies, final manifest,
+activation and analytics calls, and logs for the relevant process and run.
 
-## Нативный iOS
+## Native iOS
 
 - [SDK integration](https://appmetrica.yandex.com/docs/en/sdk/ios/analytics/quick-start)
-  — зависимости, модули, требования и активация.
+  covers dependencies, modules, requirements, and activation.
 - [Usage examples](https://appmetrica.yandex.com/docs/en/sdk/ios/analytics/ios-operations)
-  — события, ошибки вызова, управление отправкой и настройки сессий.
+  covers events, call errors, transmission controls, and session settings.
 - [Swift reference](https://appmetrica.yandex.com/docs/en/sdk/ios/analytics/swift/AppMetrica)
-  — вход в справочник; выбери язык приложения и нужные классы конфигурации.
+  provides an entry point. Select the app language and relevant configuration classes.
 - [Changelog](https://appmetrica.yandex.com/docs/en/sdk/ios/changelog-ios)
-  — изменения жизненного цикла и совместимость для фактической версии.
+  covers lifecycle changes and compatibility for the actual version.
 
-Исходные факты: таргет/scheme и конфигурация Xcode, способ зависимостей,
-`Podfile.lock` или `Package.resolved`, используемый lifecycle приложения/сцен,
-активация, логи сборки и конкретного запуска. Разделы о lifecycle и логировании
-найди в навигации документации выбранной версии.
+Gather the Xcode target, scheme and configuration, dependency management method,
+`Podfile.lock` or `Package.resolved`, application or scene lifecycle,
+activation, build logs, and logs from the specific run. Locate lifecycle and logging
+sections in the documentation for the selected version.
 
 ## Flutter
 
 - [Installation and initialization](https://appmetrica.yandex.com/docs/en/sdk/flutter/analytics/quick-start)
-  — подключение и активация плагина.
+  covers plugin setup and activation.
 - [Usage examples](https://appmetrica.yandex.com/docs/en/sdk/flutter/analytics/flutter-operations)
-  — события, ручное управление lifecycle, отправка и конфигурация.
+  covers events, manual lifecycle management, transmission, and configuration.
 - [Changelog](https://appmetrica.yandex.com/docs/en/sdk/flutter/changelog)
-  — совместимость Flutter/Dart, изменения плагина и нативных зависимостей.
+  covers Flutter/Dart compatibility and changes to the plugin and native dependencies.
 
-Проверь `pubspec.lock`, настройки нативных проектов и их разрешённые зависимости
-отдельно на каждой ОС. Проследи путь Dart → плагин → нативная часть;
-не считай версию нативного SDK из changelog доказательством версии сборки.
+Check `pubspec.lock`, native project settings, and resolved dependencies separately
+for each OS. Trace calls from Dart through the plugin to native code.
+A native SDK version listed in a changelog does not establish the build's resolved version.
 
 ## React Native
 
 - [Installation and initialization](https://appmetrica.yandex.com/docs/en/sdk/react-native/analytics/quick-start)
-  — разделы React Native CLI/Expo, подготовка нативной части и сборка.
+  covers React Native CLI and Expo, native preparation, and builds.
 - [Usage examples](https://appmetrica.yandex.com/docs/en/sdk/react-native/analytics/react-native-operations)
-  — события, управление отправкой и lifecycle.
+  covers events, transmission controls, and lifecycle.
 - [Methods](https://appmetrica.yandex.com/docs/en/sdk/react-native/analytics/methods)
-  и [Changelog](https://appmetrica.yandex.com/docs/en/sdk/react-native/changelog)
-  — доступность API, настройки, совместимость версий/архитектуры.
+  and [Changelog](https://appmetrica.yandex.com/docs/en/sdk/react-native/changelog)
+  cover API availability, settings, and version and architecture compatibility.
 
-Проверь lock-файл пакетного менеджера, режим CLI/Expo, фактически запускаемый
-бинарник, версию/архитектуру React Native и разрешённые SDK Android/iOS.
-Сопоставь JS-подписки, вызовы нативной части и время воспроизведения.
+Check the package manager lockfile, CLI or Expo mode, the binary actually running,
+React Native version and architecture, and the resolved Android and iOS SDKs.
+Correlate JS subscriptions and native calls with the reproduction time.
 
 ## Unity
 
 - [Installation and initialization](https://appmetrica.yandex.com/docs/en/sdk/unity/analytics/quick-start)
-  — установка, разрешение нативных зависимостей и активация.
+  covers installation, native dependency resolution, and activation.
 - [Usage examples](https://appmetrica.yandex.com/docs/en/sdk/unity/analytics/unity-operations)
-  — события, отправка, lifecycle и настройки.
+  covers events, transmission, lifecycle, and settings.
 - [Methods](https://appmetrica.yandex.com/docs/en/sdk/unity/analytics/methods)
-  и [Changelog](https://appmetrica.yandex.com/docs/en/sdk/unity/changelog)
-  — API и изменения версий; следуй ссылкам на официальный справочник.
+  and [Changelog](https://appmetrica.yandex.com/docs/en/sdk/unity/changelog)
+  cover the API and version changes. Follow links to the official reference.
 
-Установи способ установки и версию плагина, проверь `Packages/manifest.json`
-и `packages-lock.json`, если используются, и разрешённые зависимости экспортов
-Android/iOS. Различай Editor и мобильную сборку; проверь объекты/подписки,
-переживающие смену сцен, по фактическому коду проекта.
+Identify the plugin installation method and version. Check `Packages/manifest.json`
+and `packages-lock.json` when used, and resolved dependencies in the Android and iOS
+exports. Distinguish the Editor from mobile builds. Inspect the project code
+for objects or subscriptions that survive scene changes.
 
-## Доставка и отчёты
+## Delivery and reports
 
 - [Events](https://appmetrica.yandex.com/docs/en/data-collection/about-events)
-  — интерпретация payload и отличия отображения от экспорта.
+  covers payload interpretation and differences between display and export.
 - [Events report](https://appmetrica.yandex.com/docs/en/mobile-reports/events-report)
-  — период, часовой пояс, фильтры, метрики и Troubleshooting.
+  covers the period, time zone, filters, metrics, and troubleshooting.
 - [Logs API](https://appmetrica.yandex.com/docs/en/mobile-api/logs/about)
-  — события и начала сессий без агрегации; перед чтением выбери endpoint,
-  проверь авторизацию, доступность, временную ось и ограничения.
+  provides unaggregated events and session starts. Before reading, select the endpoint
+  and verify authorization, availability, the time axis, and limitations.
 
-Для симптома о сессиях перейди также к определению выбранной метрики и отчёта
-через навигацию Reports and workspaces. Доступ к API не подразумевается наличием
-SDK API key; если источник недоступен, зафиксируй границу доказательств.
+For session symptoms, use the Reports and workspaces navigation to locate the
+selected report and metric definition. Possessing an SDK API key does not confer
+API access. If a source is unavailable, state what the evidence can establish.

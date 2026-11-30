@@ -1,18 +1,18 @@
-# Flutter: навигация по документации
+# Flutter documentation guide
 
-При каждом использовании открой нужные страницы официальной документации:
+Each time you use this skill, open the relevant official documentation pages:
 
-- [Интеграция плагина](https://appmetrica.yandex.com/docs/en/sdk/flutter/analytics/quick-start)
-  — начни с подключения зависимости и инициализации в Flutter-приложении.
-- [Примеры использования методов](https://appmetrica.yandex.com/docs/en/sdk/flutter/analytics/flutter-operations)
-  — найди разделы о необходимых настройках и вызовах.
-- [История изменений](https://appmetrica.yandex.com/docs/en/sdk/flutter/changelog)
-  — проверь требования к Flutter/Dart, изменения плагина и нативных зависимостей.
+- [Plugin integration](https://appmetrica.yandex.com/docs/en/sdk/flutter/analytics/quick-start)
+  Start with adding the dependency and initializing it in the Flutter app.
+- [Method usage examples](https://appmetrica.yandex.com/docs/en/sdk/flutter/analytics/flutter-operations)
+  Locate the required settings and calls.
+- [Changelog](https://appmetrica.yandex.com/docs/en/sdk/flutter/changelog)
+  Check Flutter/Dart requirements and changes to the plugin and native dependencies.
 
-Из навигации документации перейди к справочнику API и руководствам по миграции
-по мере необходимости. Сопоставь сведения с выбранной версией плагина
-и целевыми ОС; требования к нативной части проверяй по соответствующим разделам.
+Use the documentation navigation to reach the API reference and migration guides
+as needed. Verify applicability to the selected plugin version and target OSes.
+Consult the relevant sections for native requirements.
 
-Эти ссылки — отправные точки поиска. Если адрес изменился, найди страницу
-через навигацию или поиск по официальной документации AppMetrica и прочитай её.
-Этот файл не содержит сведений об API и не заменяет чтение документации.
+These links are starting points. If an address changes, locate the page using
+the official AppMetrica documentation navigation or search, and read it.
+This file contains no API specifications. Read the documentation itself.

@@ -1,22 +1,22 @@
-# iOS: навигация по документации
+# iOS documentation guide
 
-При каждом использовании открой нужные страницы официальной документации:
+Each time you use this skill, open the relevant official documentation pages:
 
-- [Интеграция SDK](https://appmetrica.yandex.com/docs/en/sdk/ios/analytics/quick-start)
-  — начни с требований, способов подключения, выбора модулей и инициализации.
-  Перед выбором модулей проверь, применимы ли к таргету специальные условия
-  раздела **Enable the library**. Для детского приложения выбери модули
-  по инструкции для этой аудитории и выбранного способа подключения.
-- [Примеры использования методов](https://appmetrica.yandex.com/docs/en/sdk/ios/analytics/ios-operations)
-  — найди разделы о необходимых настройках и вызовах.
-- [Справочник Swift](https://appmetrica.yandex.com/docs/en/sdk/ios/analytics/swift/AppMetrica)
-  — отправная точка для поиска используемых классов и методов.
+- [SDK integration](https://appmetrica.yandex.com/docs/en/sdk/ios/analytics/quick-start)
+  Start with requirements, integration methods, module selection, and initialization.
+  Before choosing modules, check whether special conditions in the **Enable the library**
+  section apply to the target. For a children's app, select modules according to the
+  instructions for that audience and the chosen integration method.
+- [Method usage examples](https://appmetrica.yandex.com/docs/en/sdk/ios/analytics/ios-operations)
+  Locate the required settings and calls.
+- [Swift reference](https://appmetrica.yandex.com/docs/en/sdk/ios/analytics/swift/AppMetrica)
+  Start here to look up the classes and methods you use.
 
-Из навигации документации перейди к справочнику для языка приложения,
-конфигурации SDK, истории изменений, руководствам по миграции, сессиям
-и ограничениям выбранного способа интеграции по мере необходимости.
-Сопоставь сведения с выбранной версией SDK.
+Use the documentation navigation to reach the reference for the app's language,
+SDK configuration, changelogs, migration guides, sessions, and limitations
+of the selected integration method as needed.
+Verify applicability to the selected SDK version.
 
-Эти ссылки — отправные точки поиска. Если адрес изменился, найди страницу
-через навигацию или поиск по официальной документации AppMetrica и прочитай её.
-Этот файл не содержит сведений об API и не заменяет чтение документации.
+These links are starting points. If an address changes, locate the page using
+the official AppMetrica documentation navigation or search, and read it.
+This file contains no API specifications. Read the documentation itself.

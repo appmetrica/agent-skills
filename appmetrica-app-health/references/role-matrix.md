@@ -1,52 +1,52 @@
-# Матрица ролей и метрик
+# Roles and metrics
 
-Используй префиксы публичного Reporting API из таблиц ниже. Перед расширением набора проверяй метаданные API. Каждый namespace запрашивай отдельно.
+Use the public Reporting API prefixes below. Check API metadata before extending a metric set. Query each namespace separately.
 
-## Продукт и аналитика
+## Product and analytics
 
-Обязательные блоки:
+Required areas:
 
-| Блок | Namespace | Метрики публичного API | Интерпретация |
+| Area | Namespace | Public API metrics | Interpretation |
 |---|---|---|---|
-| Аудитория | `ym:u:` | `ym:u:activeUsers`, `ym:u:newUsers`, `ym:u:newUsersShare` | Рост active/new users положителен; падение требует разреза по платформе, версии или источнику |
-| Сессии | `ym:s:` | `ym:s:sessions`, `ym:s:sessionsPerUser`, `ym:s:totalSessionDurationPerUser` | Снижение частоты и времени без падения аудитории может быть продуктовым сигналом |
-| Retention | нативный cohort tool | `appmetrica_retention_data` | Покажи размер когорты и долю вернувшихся; сравни сопоставимые по зрелости когорты |
+| Audience | `ym:u:` | `ym:u:activeUsers`, `ym:u:newUsers`, `ym:u:newUsersShare` | Growth in active or new users is positive. Investigate declines by platform, version, or source. |
+| Sessions | `ym:s:` | `ym:s:sessions`, `ym:s:sessionsPerUser`, `ym:s:totalSessionDurationPerUser` | A decline in session frequency and time spent while the audience is stable or growing may indicate a change in product usage. |
+| Retention | Native cohort tool | `appmetrica_retention_data` | Show cohort size and the share of returning users. Compare cohorts of similar maturity. |
 
-События `ym:ce2:` подключай, только если известны ключевые события приложения или метаданные подтверждают корректные метрики. Не выбирай случайное событие за пользователя.
+Include `ym:ce2:` events only when the app's key events are known or metadata confirms the appropriate metrics. Never choose an arbitrary event for the user.
 
-## Маркетинг
+## Marketing
 
-| Блок | Namespace | Метрики публичного API | Интерпретация |
+| Area | Namespace | Public API metrics | Interpretation |
 |---|---|---|---|
-| Привлечение | `ym:ts:` | `ym:ts:advInstallDevices`, `ym:ts:userClicks`, `ym:ts:clickToInstallConversion`, `ym:ts:impressions`, `ym:ts:impressionToInstallConversion`, `ym:ts:reengagedDevices` | Сопоставь объём и конверсию; рост установок при падении конверсии требует разреза по источнику |
-| Атрибутированные конверсии | `ym:ae2:` | `ym:ae2:attributedEvents`, `ym:ae2:attributedDevices`, `ym:ae2:attributedSessions` | Используй только после подтверждения метаданных; при отказе API явно отметь непокрытый блок |
+| Acquisition | `ym:ts:` | `ym:ts:advInstallDevices`, `ym:ts:userClicks`, `ym:ts:clickToInstallConversion`, `ym:ts:impressions`, `ym:ts:impressionToInstallConversion`, `ym:ts:reengagedDevices` | Compare volume with conversion. If installs rise while conversion falls, break down results by source. |
+| Attributed conversions | `ym:ae2:` | `ym:ae2:attributedEvents`, `ym:ae2:attributedDevices`, `ym:ae2:attributedSessions` | Verify metadata before use. If the API rejects the request, explicitly mark this area as unavailable. |
 
-Для диагностики заметного изменения повтори запрос с релевантным разрезом: источник, кампания, платформа или страна. Не смешивай разрезы разных namespaces.
+Investigate a notable change by repeating the request with a relevant breakdown by source, campaign, platform, or country. Keep dimensions from different namespaces separate.
 
-## Монетизация
+## Monetization
 
-Подставь код валюты вместо `CURRENCY`, например `RUB` или `USD`.
+Replace `CURRENCY` with a currency code such as `RUB` or `USD`.
 
-| Блок | Namespace | Метрики публичного API | Интерпретация |
+| Area | Namespace | Public API metrics | Interpretation |
 |---|---|---|---|
-| Выручка | `ym:r2:` | `ym:r2:revenue<CURRENCY>`, `ym:r2:revenuePerDevice<CURRENCY>` | Разделяй изменение масштаба аудитории и монетизации на устройство |
-| In-app | `ym:r2:` | `ym:r2:inappRevenue<CURRENCY>`, `ym:r2:inappRevenuePerDevice<CURRENCY>`, `ym:r2:inappRevenuePerPayingDevice<CURRENCY>` | Рост total при падении per-paying-device может означать изменение структуры плательщиков, но не называй причиной без разреза |
-| Ads | `ym:r2:` | `ym:r2:adRevenue<CURRENCY>`, `ym:r2:adRevenuePerDevice<CURRENCY>` | Сравни total и per-device |
+| Revenue | `ym:r2:` | `ym:r2:revenue<CURRENCY>`, `ym:r2:revenuePerDevice<CURRENCY>` | Distinguish changes in audience size from changes in monetization per device. |
+| In-app | `ym:r2:` | `ym:r2:inappRevenue<CURRENCY>`, `ym:r2:inappRevenuePerDevice<CURRENCY>`, `ym:r2:inappRevenuePerPayingDevice<CURRENCY>` | An increase in total revenue alongside a decline per paying device may reflect a shift in the mix of payers. Verify with a breakdown before attributing a cause. |
+| Ads | `ym:r2:` | `ym:r2:adRevenue<CURRENCY>`, `ym:r2:adRevenuePerDevice<CURRENCY>` | Compare total revenue and revenue per device. |
 
-`yan:m:` — namespace Boost; публичным AppMetrica Reporting API не подменять.
+`yan:m:` is a Boost namespace. Do not substitute the public AppMetrica Reporting API for Boost.
 
-## Разработка и QA
+## Development and QA
 
-| Блок | Namespace | Метрики публичного API | Интерпретация |
+| Area | Namespace | Public API metrics | Interpretation |
 |---|---|---|---|
-| Crashes | `ym:cr2:` | `ym:cr2:crashes`, `ym:cr2:crashSessions`, `ym:cr2:crashesFreeSessionsPercentage`, `ym:cr2:crashesFreeDevicesPercentage` | Рост crashes и crash sessions отрицателен; рост crash-free percentages положителен |
+| Crashes | `ym:cr2:` | `ym:cr2:crashes`, `ym:cr2:crashSessions`, `ym:cr2:crashesFreeSessionsPercentage`, `ym:cr2:crashesFreeDevicesPercentage` | More crashes and crash sessions are negative. Higher crash-free percentages are positive. |
 
-Errors (`ym:er2:`), ANR (`ym:anr2:`) и technology (`ym:t:`) добавляй через нативный инструмент или после проверки метаданных. Если доступен разрез по версии приложения/ОС/устройству, используй его для главного ухудшения.
+Add errors (`ym:er2:`), ANRs (`ym:anr2:`), and technology (`ym:t:`) through a native tool or after checking metadata. Investigate the largest deterioration by app version, OS, or device when those dimensions are available.
 
-## Порог и статус
+## Thresholds and status
 
-- 🟢 — улучшение или стабильность в допустимом диапазоне.
-- 🟡 — изменение от 10% по модулю без достаточных данных о влиянии либо неполное покрытие.
-- 🔴 — подтверждённое ухудшение ключевой метрики не менее чем на 10% или существенная потеря покрытия данных.
+- 🟢 Improvement or stability within the acceptable range.
+- 🟡 A change of at least 10% in either direction with insufficient evidence of its impact, or incomplete coverage.
+- 🔴 A confirmed deterioration of at least 10% in a key metric, or a substantial loss of data coverage.
 
-Порог — эвристика, не продуктовый SLA. Если у пользователя есть собственные пороги, они приоритетнее.
+The threshold is a heuristic, not a product SLA. The user's own thresholds take precedence.

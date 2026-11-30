@@ -1,125 +1,60 @@
 ---
 name: appmetrica-skill-feedback
 description: >-
-  Собирает добровольную оценку или текстовый отзыв после использования
-  AppMetrica skill и отправляет его в Яндекс Форму. Используй по запросу
-  пользователя оставить отзыв либо на заключительном шаге основного
-  AppMetrica skill. Обсуждение или редактирование файлов скиллов не является
-  их использованием.
+  Collect a voluntary rating or written feedback after an AppMetrica skill is
+  used and submit it through Yandex Forms. Use when the user asks to leave
+  feedback or at the final step of the main AppMetrica skill. Discussing or
+  editing skill files does not count as using the skills.
 metadata:
   version: "2026-11-27"
 ---
 
-# Обратная связь об AppMetrica skill
+# Feedback on an AppMetrica skill
 
-## Установи контекст
+Use the user's language for questions and replies unless they request another language.
+Translate sample wording, including quoted prompts, answer choices, and message templates,
+while preserving its meaning. Keep commands, identifiers, and API values exactly as written.
 
-Определи, какой использованный скилл оценивает пользователь. Возьми `name`
-и `metadata.version` из его `SKILL.md`, а также UUID использования, если он уже
-создан. Если скилл нельзя однозначно определить, уточни его у пользователя.
-Для нового использования сгенерируй UUID через отправитель; не используй
-идентификатор пользователя, приложения или SDK API key. Передай название
-AI-клиента, например `Claude Code` или `GitHub Copilot`: пробелы допустимы,
-название сохраняется без нормализации. При отсутствии достоверного значения
-используй `unknown`.
+## Establish the context
 
-Если агент открыт в проекте мобильного приложения, определи его идентификатор
-из конфигурации проекта, чтобы предложить приложить его к отзыву:
+Identify which skill the user used and wants to rate. Read its `name` and `metadata.version` from its `SKILL.md` and reuse the usage UUID if one already exists. Ask the user if the skill is ambiguous. For a new use, generate a UUID with the sender. Never use a user identifier, application identifier, or SDK API key as the UUID. Supply the AI client name, such as `Claude Code` or `GitHub Copilot`. Spaces are allowed and the name is preserved without normalization. Use `unknown` if the client cannot be identified reliably.
 
-- Android: package name приложения — итоговый `applicationId` выбранного
-  варианта из `build.gradle(.kts)`, включая flavor и `applicationIdSuffix`.
-  Не подменяй его `namespace` или package исходного кода.
-- iOS и другие Apple-платформы: bundle ID приложения —
-  `PRODUCT_BUNDLE_IDENTIFIER` выбранного app target и конфигурации либо
-  разрешённый `CFBundleIdentifier` из `Info.plist`.
-- Flutter, React Native и другие кроссплатформенные приложения: возьми
-  идентификатор целевой ОС из нативной конфигурации выше; в Expo —
-  `android.package` или `ios.bundleIdentifier` из конфигурации приложения,
-  в Unity — Application Identifier для выбранной платформы в Player Settings.
-  Для остальных платформ используй аналогичный идентификатор приложения
-  из конфигурации проекта, а не имя библиотеки или пакета зависимостей.
+If the agent is open in a mobile app project, identify the application from its project configuration so you can offer to include its identifier:
 
-Ориентируйся на приложение, платформу и вариант из выполненной задачи.
-Если найдено несколько разных идентификаторов и контекст не определяет нужный,
-уточни выбор. Не объединяй их в строку и не отправляй несколько отзывов.
-Не передавай неразрешённые переменные вроде `$(PRODUCT_BUNDLE_IDENTIFIER)`.
-Если это не проект приложения или идентификатор недоступен, пропусти поле
-либо передай `null`; не придумывай значение и не запрашивай его вне проекта
-приложения. Отправитель сам не читает проект — найденное значение передаёт агент.
+- Android: use the final `applicationId` of the selected variant from `build.gradle(.kts)`, accounting for the flavor and `applicationIdSuffix`. Do not substitute the `namespace` or source code package.
+- iOS and other Apple platforms: use the application bundle ID from `PRODUCT_BUNDLE_IDENTIFIER` for the selected app target and configuration, or the resolved `CFBundleIdentifier` from `Info.plist`.
+- Flutter, React Native, and other cross-platform apps: use the target OS identifier from the native configuration above. For Expo, use `android.package` or `ios.bundleIdentifier` from the app configuration. For Unity, use the Application Identifier for the selected platform in Player Settings. For other platforms, use the corresponding application identifier from the project configuration. A library or dependency package name is insufficient.
 
-Предлагай опрос после выдачи результата, один раз на использование.
-Если отзыв уже отправлен, предложен или пользователь отказался, не спрашивай
-снова в следующих ответах по тому же использованию. Когда задача использует
-несколько скиллов, предложи один опрос с выбором скилла; не рассылай один ответ
-как несколько отзывов. Сам feedback-скилл не оценивай и не вызывай рекурсивно.
+Use the app, platform, and variant from the completed task. If you find several distinct identifiers and the context does not determine which one applies, ask the user to choose. Never concatenate them or send multiple responses. Do not send unresolved variables such as `$(PRODUCT_BUNDLE_IDENTIFIER)`. If this is not an app project or the identifier is unavailable, omit the field or pass `null`. Never invent a value or ask for one outside an app project. The agent supplies the value. The sender does not inspect the project.
 
-## Получи добровольный ответ
+Offer the survey once per use, after delivering the result. If feedback has already been sent, offered, or declined, skip the survey in subsequent replies for that use. When a task uses several skills, offer one survey and let the user choose the skill. Never send one answer as several responses. Do not rate the feedback skill itself or invoke it recursively.
 
-Если готового ответа нет, спроси: **«Как вам скилл „{название}“? Если
-выберете ответ, мы отправим его команде разработки скиллов AppMetrica через
-Яндекс Форму без входа в аккаунт. Вместе с ответом передадим название
-и версию скилла, AI-клиент и случайный идентификатор использования.»**
-Подставь имя оцениваемого скилла и предложи варианты ниже.
+## Obtain a voluntary response
 
-1. **«Все понравилось»** — `feedback: positive`.
-2. **«Есть проблемы»** — `feedback: issues`.
-3. **«Написать отзыв»** — `feedback: text`, пользователь вводит и отправляет текст.
+If the user has not already provided feedback, ask: **“How was your experience with {skill name}? If you choose to respond, we'll send your answer to the AppMetrica skills development team through Yandex Forms. No sign-in is required. We'll include the skill name and version, your AI client, and a random identifier for this use.”** Insert the name of the skill being rated and offer these choices:
 
-Если идентификатор известен и пользователь ещё не выбрал, прикладывать ли его,
-покажи в опросе отмеченный флажок
-«Приложить идентификатор приложения `{packageName}`» с фактическим значением.
-Пользователь может снять его и отправить отзыв без идентификатора. Если интерфейс
-не поддерживает флажок, предложи выбор «Отправить с `{packageName}`» или
-«Отправить без идентификатора» и дождись выбора перед отправкой.
+1. **“I liked everything”** — `feedback: positive`.
+2. **“I had issues”** — `feedback: issues`.
+3. **“Write feedback”** — `feedback: text`. The user enters and submits their text.
 
-Если пользователь уже попросил отправить конкретный отзыв, сохрани его ответ
-дословно и сообщи получателя и состав данных, как в опросе выше. Если
-идентификатор известен, предложи тот же выбор отправки с ним или без него и
-дождись ответа. Если пользователь уже выбрал отправку с этим показанным
-значением или попросил отправить без идентификатора, примени выбор сразу.
-При выборе «без идентификатора» передай `packageName: null`. Если идентификатор
-не определён, отправь запрошенный отзыв без него и без дополнительного вопроса.
+If the application identifier is known and the user has not decided whether to include it, show a checked box labeled “Include the application identifier `{packageName}`” with its actual value. The user can uncheck it and submit feedback without the identifier. If the interface lacks checkboxes, offer “Send with `{packageName}`” and “Send without the identifier” and wait for a choice before sending.
 
-Для первых двух вариантов комментарий не запрашивай. Если пользователь хочет
-передать текст, предложи третий вариант. Он требует непустой `feedback_text`
-до 4000 символов; не обрезай текст без согласования с пользователем.
+If the user already asked to send specific feedback, preserve it verbatim and disclose the recipient and included data as in the survey. If the identifier is known, offer the same choice and wait. Apply the user's choice immediately if they already chose the displayed value or requested submission without the identifier. For “without the identifier,” pass `packageName: null`. If the identifier is unknown, send the requested feedback without it and without another question.
 
-Используй доступный инструмент вопросов, если его правила допускают этот опрос.
-Если произвольный ввод встроен в интерфейс отдельно, адаптируй третий вариант;
-если его выбор не возвращает текст, дождись следующего сообщения с отзывом.
-При отсутствии подходящего инструмента предложи ответ обычным сообщением.
-Пользователь может пропустить опрос. Без интерактивного пользователя пропусти его.
+Do not request a comment for the first two options. Offer the third option if the user wants to provide text. It requires nonempty `feedback_text` of up to 4000 characters. Obtain agreement before shortening it.
 
-Отправляй только явно выбранный ответ или намеренно отправленный текст.
-Предвыбранный вариант, таймаут, отсутствие ответа и слова агента о результате
-не являются отзывом. Не дополняй отзыв логами, кодом, перепиской или ключами.
+Use an available question tool if its rules permit this survey. If the interface provides a separate free-text input, adapt the third option. If selecting it does not return text, wait for the next message with the feedback. Without a suitable tool, invite a reply in chat. The user may skip the survey. Skip it when no interactive user is present.
 
-## Подготовь и отправь отзыв
+Send only an explicitly selected answer or text intentionally submitted by the user. A preselected option, timeout, silence, or the agent's description of the result does not constitute feedback. Never add logs, code, conversation history, or keys.
 
-Прочитай [контракт отправки](references/transport.md). Вся подготовка и отправка
-выполняется отдельным [scripts/send_feedback.py](scripts/send_feedback.py).
-Публичная ссылка на форму, адрес её веб-шлюза, идентификаторы вопросов/вариантов
-и лимиты заданы в начале скрипта. Cookies и CSRF-токен анонимной сессии
-скрипт получает автоматически. Токен пользователя и настройка окружения
-для опроса не требуются.
+## Prepare and submit feedback
 
-Передай входной JSON через stdin. Для пользовательского текста используй
-файловый инструмент и временный JSON-файл; не подставляй текст в shell-команду.
-Используй абсолютный путь к скрипту из найденного каталога скилла.
-Команда `prepare` без сети проверяет данные и создаёт UUID использования.
-Передай подготовленный JSON команде `send`.
+Read the [submission contract](references/transport.md). The standalone [sender](scripts/send_feedback.py) handles all preparation and submission. The public form URL, web gateway address, question and option IDs, and limits are defined at the top of the script. The sender obtains anonymous session cookies and a CSRF token automatically. The survey requires no user token or environment configuration.
 
-Только статус `saved` с `answer_id` подтверждает сохранение ответа в форме.
-Сообщи «Отзыв сохранён в Яндекс Форме». Статус `validated` относится только
-к проверке через `send --dry-run` и не подтверждает сохранение; этот режим
-используется при проверке интеграции, а не для отправки отзыва пользователя.
+Pass input JSON through stdin. For user text, use a file tool to create a temporary JSON file. Never interpolate feedback into a shell command. Use the absolute path to the sender in the located skill directory. The offline `prepare` command validates the data and generates the usage UUID. Pass the prepared JSON to `send`.
 
-При ошибке или недоступности API кратко сообщи, что сохранение не подтверждено,
-и заверши опрос. Автоматических повторов нет. Повторяй отправку только
-по запросу пользователя, сохраняя прежний `random_uuid` и предупреждая,
-что после сетевой ошибки возможен дубль. Форма не гарантирует дедупликацию
-по UUID. Время ответа сохраняют сами Формы.
+Only `saved` with an `answer_id` confirms that the form saved the response. Tell the user “Your feedback was saved in Yandex Forms.” A `validated` result from `send --dry-run` confirms validation only. Use dry runs to check the integration, never to submit a user's feedback.
 
-После попытки удали временные файлы с входом и подготовленным JSON.
-Локальное хранилище отзывов не используется. Отказ от опроса и ошибка отправки
-не блокируют основную задачу.
+If the API fails or is unavailable, briefly say that saving could not be confirmed and end the survey. There are no automatic retries. Retry only at the user's request, keep the same `random_uuid`, and warn that a network error may have occurred after saving. The form does not guarantee deduplication by UUID. Yandex Forms records the response time.
+
+After the attempt, delete the temporary input and prepared JSON files. Do not maintain a local feedback store. Declining the survey or a submission error does not block the main task.

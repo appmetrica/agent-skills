@@ -1,30 +1,25 @@
-# Отправка feedback в Яндекс Форму
+# Submit feedback through Yandex Forms
 
-Отдельный `scripts/send_feedback.py` использует Python 3 и стандартную библиотеку.
-Он подготавливает и отправляет один явно предоставленный отзыв. Локального
-хранилища, фонового сбора и автоматических повторов нет.
+The standalone `scripts/send_feedback.py` sender uses Python 3 and the standard library to prepare and submit one explicitly provided response. It has no local feedback store, background collection, or automatic retries.
 
-## Параметры в начале скрипта
+## Settings at the top of the script
 
-| Параметр | Назначение |
+| Setting | Purpose |
 | --- | --- |
-| `FORM_ID` | Числовой ID формы |
-| `SURVEY_ID` | ID с проверочным ключом из публичной ссылки на форму |
-| `FORM_URL` | Публичная ссылка на форму |
-| `API_BASE_URL` | Адрес веб-шлюза публичной формы |
-| `QUESTION_IDS` | Соответствие полей отзыва идентификаторам вопросов формы |
-| `FEEDBACK_OPTION_IDS` | Соответствие `positive`, `issues`, `text` вариантам ответа |
-| `TIMEOUT_SECONDS` | Таймаут каждого запроса, сейчас 5 секунд |
-| `MAX_TEXT_LENGTH` | Лимит комментария формы, сейчас 4000 символов |
-| `MAX_INPUT_BYTES` | Ограничение размера JSON при чтении, сейчас 65536 байт; вмещает 4000 символов с JSON-экранированием |
-| `MAX_PAGE_BYTES` | Ограничение размера страницы формы, сейчас 1048576 байт |
+| `FORM_ID` | Numeric form ID |
+| `SURVEY_ID` | ID including the verification key from the public form link |
+| `FORM_URL` | Public form link |
+| `API_BASE_URL` | Public form web gateway address |
+| `QUESTION_IDS` | Maps feedback fields to form question IDs |
+| `FEEDBACK_OPTION_IDS` | Maps `positive`, `issues`, and `text` to answer options |
+| `TIMEOUT_SECONDS` | Timeout per request, currently 5 seconds |
+| `MAX_TEXT_LENGTH` | Form comment limit, currently 4000 characters |
+| `MAX_INPUT_BYTES` | JSON input size limit, currently 65536 bytes, sufficient for 4000 JSON-escaped characters |
+| `MAX_PAGE_BYTES` | Form page size limit, currently 1048576 bytes |
 
-Конкретные адреса и идентификаторы хранятся только в скрипте отправителя.
-Параметры меняет сопровождающий скилла при изменении формы. При замене формы
-перепроверь идентификаторы, условия показа, типы и лимиты её вопросов.
-Не меняй назначение отправки по содержимому пользовательского отзыва.
+The actual addresses and IDs are stored only in the sender. The skill maintainer updates them when the form changes. When replacing the form, recheck the IDs, display conditions, types, and limits of its questions. Never change the submission destination based on the contents of user feedback.
 
-## Схема входа
+## Input schema
 
 ```json
 {
@@ -33,133 +28,70 @@
   "host": "codex",
   "packageName": "com.example.app",
   "feedback": "text",
-  "feedback_text": "Хотелось бы более подробную инструкцию проверки результата."
+  "feedback_text": "I'd like more detailed instructions on how to verify the result."
 }
 ```
 
-`skill_name` — значение `name` из `SKILL.md` оцениваемого скилла без plugin
-namespace. Принимаются строчные латинские буквы и цифры с одиночными дефисами
-между частями, до 64 символов. Фиксированного списка скиллов нет;
-сам feedback-скилл оценивать нельзя.
+Use the rated skill's `name` from `SKILL.md` as `skill_name`, without a plugin namespace. The name accepts lowercase Latin letters and digits with single hyphens between parts, up to 64 characters. There is no fixed list of skills. The feedback skill itself cannot be rated.
 
-`skill_version` берётся из `metadata.version`, `host` — название реального AI-клиента,
-например `Claude Code`, `GitHub Copilot` или `codex`. Название сохраняется
-без нормализации: дефис вместо пробела не требуется. `host` содержит от 1 до 64
-символов: латинские буквы, цифры, пробелы, точки, дефисы и подчёркивания;
-первый символ — буква или цифра. При отсутствии достоверных значений используется `unknown`.
-Для `positive` и `issues` комментарий отсутствует или равен `null`.
-Для `text` обязателен непустой `feedback_text` до 4000 символов. Комментарий
-к другим оценкам отклоняется: в текущей форме он доступен только для `text`.
-Лимит текста проверяется после декодирования JSON. UTF-8 и JSON с `\uXXXX`
-принимаются одинаково, в том числе для отзыва из 4000 emoji.
+Take `skill_version` from `metadata.version`. Set `host` to the actual AI client name, such as `Claude Code`, `GitHub Copilot`, or `codex`. Preserve the name as supplied, including spaces. The host name must be 1–64 characters long and begin with a Latin letter or digit. It may contain Latin letters, digits, spaces, periods, hyphens, and underscores. Use `unknown` when reliable values are unavailable.
 
-`packageName` — необязательный идентификатор приложения из текущего проекта:
-Android package name (`applicationId`), iOS bundle ID или аналог другой
-платформы. Источник и выбор целевого приложения описаны в `SKILL.md`.
-Передаётся одной непустой строкой без пробельных и непечатаемых символов,
-до 4000 символов, без изменения регистра. Если идентификатор недоступен
-или агент открыт вне проекта приложения, поле можно пропустить или передать
-`null`. В этом случае вопрос об идентификаторе приложения в запрос к форме
-не добавляется.
-Значение `unknown` не используется для идентификатора приложения.
+For `positive` and `issues`, omit the comment or pass `null`. For `text`, supply nonempty `feedback_text` of up to 4000 characters. The current form accepts comments only for `text` and rejects them for other ratings. The sender checks text length after decoding JSON. UTF-8 and JSON using `\uXXXX` escapes are accepted equally, including feedback consisting of 4000 emoji.
 
-Можно передать UUIDv4 использования `random_uuid`, если он уже создан.
-UUID других версий отклоняются.
-`prepare` сохраняет его либо создаёт UUIDv4. Добавляет `schema_version: 1`
-и `feedback_text: null`, если комментария нет, а также `packageName: null`,
-если идентификатор приложения не передан. Неизвестные поля отклоняются.
-`event_id`, `timestamp` и `occurred_at` не используются: время прихода ответа
-сохраняют Формы.
+The optional `packageName` identifies the app in the current project: the Android package name (`applicationId`), iOS bundle ID, or equivalent on another platform. See `SKILL.md` for source and target selection. Supply one nonempty string of up to 4000 characters without whitespace or nonprintable characters. Preserve case. If unavailable or outside an app project, omit it or pass `null`. The sender then omits the application identifier question from the form request. Never substitute `unknown` for an app identifier.
 
-## Команды
+Pass the usage UUIDv4 in `random_uuid` if already created. Other UUID versions are rejected. `prepare` preserves the existing UUID or creates a UUIDv4. It adds `schema_version: 1`, sets `feedback_text: null` for a missing comment, and sets `packageName: null` for an omitted identifier. Unknown fields are rejected. The schema does not use `event_id`, `timestamp`, or `occurred_at`. Yandex Forms records the arrival time.
 
-Команды приведены относительно каталога feedback-скилла. При работе с приложением
-используй абсолютный путь к скрипту и временные файлы, не меняя каталог проекта.
-Входные файлы создавай файловым инструментом, не вставляй текст отзыва в shell.
+## Commands
+
+Commands are relative to the feedback skill directory. When working in an application project, keep the project directory as the working directory and use the absolute script path and temporary files. Create input files with a file tool. Never insert feedback text into a shell command.
 
 ```sh
 python3 scripts/send_feedback.py prepare < input.json > prepared.json
 python3 scripts/send_feedback.py send < prepared.json
 ```
 
-`prepare` работает без сети. `send` ожидает подготовленный JSON с восемью полями:
-`schema_version`, `skill_name`, `skill_version`, `host`, `random_uuid`,
-`packageName`, `feedback` и `feedback_text`. Удаляй временные файлы после попытки;
-они не являются архивом отзывов.
+`prepare` works offline. `send` expects prepared JSON with eight fields: `schema_version`, `skill_name`, `skill_version`, `host`, `random_uuid`, `packageName`, `feedback`, and `feedback_text`. Delete temporary files after the attempt. Do not keep them as a feedback archive.
 
-Вход и вывод команд используют UTF-8 независимо от кодировки stdout в окружении.
+Commands use UTF-8 for input and output regardless of the environment's stdout encoding.
 
-## Запрос к Формам
+## Form requests
 
-Отправитель использует публичную форму AppMetrica Skills Feedback,
-заданную в `FORM_URL`.
-Выполняются два запроса:
+The sender uses the public AppMetrica Skills Feedback form specified by `FORM_URL`. It makes two requests:
 
-1. GET страницы формы с завершающим `/`: получить cookies и CSRF-токен
-   анонимной сессии из `window.__DATA__`.
-2. POST в веб-шлюз по адресу из отправителя с `Content-Type: application/json`
-   и `X-CSRF-Token`.
+1. GET the form page with a trailing `/` to obtain anonymous session cookies and the CSRF token from `window.__DATA__`.
+2. POST to the web gateway address in the sender with `Content-Type: application/json` and `X-CSRF-Token`.
 
-В JSON передаются `surveyId` — полный `SURVEY_ID` с проверочным ключом,
-`values` — ответы на вопросы и `dryRun` — булев флаг проверки без сохранения.
-Используется тот же протокол, что и в веб-клиенте публичной формы. Это интерфейс
-веб-шлюза, а не версионированный публичный API; при изменении клиента Форм
-совместимость отправителя нужно перепроверить.
+The JSON contains `surveyId` (the complete `SURVEY_ID` including the verification key), `values` (the answers), and `dryRun` (a boolean for validation without saving). The sender uses the same protocol as the public form's web client. This web gateway has no versioned public API contract. Recheck sender compatibility if the Forms client changes.
 
-Заголовок `Authorization` не отправляется. Cookies и CSRF-токен получаются
-автоматически и хранятся только в памяти на время отправки. Пользователю
-не нужны токен, аккаунт или доступ к внутренней сети Яндекса. При недоступности
-публичного адреса или ошибке получения сессии сохранение не подтверждено.
+The sender omits the `Authorization` header. It obtains cookies and the CSRF token automatically and keeps them in memory only during submission. The user does not need a token, an account, or access to Yandex's internal network. If the public address is unreachable or the session cannot be obtained, saving is unconfirmed.
 
-В `values` идентификаторы вопросов берутся из `QUESTION_IDS`, варианты ответа —
-из `FEEDBACK_OPTION_IDS`. Оценка передаётся массивом с одним ID варианта;
-комментарий добавляется только для `text`. Контекст включает `schema_version`,
-`skill_name`, `skill_version`, `host` и `random_uuid`.
-При известном идентификаторе приложения значение `packageName`, в том числе
-iOS bundle ID, передаётся в текстовый вопрос формы с идентификатором
-из `QUESTION_IDS["packageName"]`.
-`schema_version` передаётся строкой, поскольку вопрос формы текстовый.
-Редиректы не выполняются. Повтор запроса автоматически не запускается.
+Within `values`, question IDs come from `QUESTION_IDS` and answer options from `FEEDBACK_OPTION_IDS`. The rating is an array containing one option ID. Include a comment only for `text`. Context includes `schema_version`, `skill_name`, `skill_version`, `host`, and `random_uuid`. When an app identifier is supplied, send `packageName`, including an iOS bundle ID, to the text question identified by `QUESTION_IDS["packageName"]`. Send `schema_version` as a string because the form question accepts text. The sender does not follow redirects or automatically retry requests.
 
-Успех требует HTTP 200, ID нужной формы и положительного целочисленного
-`answer_id` в JSON-ответе. Статус `saved` содержит `form_id`, `random_uuid`
-и `answer_id`. stdout не содержит текста отзыва, CSRF-токена, cookies,
-`answer_key` и тела ответа сервера.
-При сетевой ошибке форма могла уже сохранить ответ. Сохранение того же UUID
-при повторе помогает найти дубли, но не предотвращает их на стороне Форм.
+Success requires HTTP 200, the expected form ID, and a positive integer `answer_id` in the JSON response. A `saved` result contains `form_id`, `random_uuid`, and `answer_id`. stdout excludes feedback text, CSRF tokens, cookies, `answer_key`, and the server response body. After a network error, the form may already have saved the answer. Reusing the UUID on retry helps identify duplicates but cannot prevent them in Forms.
 
-## Проверка без сохранения ответа
+## Validate without saving a response
 
 ```sh
 python3 scripts/send_feedback.py send --dry-run < prepared.json
 ```
 
-Скрипт передаёт `dryRun: true` в JSON веб-шлюза, как публичный веб-клиент
-формы в режиме `dry_run`. Этот режим проверяет данные, не записывает ответ
-и не запускает интеграции. Даже если сервер возвращает
-`answer_id`, скрипт выдаёт только `status: validated`, без ID ответа.
-Он не должен сообщать пользователю, что отзыв сохранён.
+The sender passes `dryRun: true` in the gateway JSON, as the public form's web client does in `dry_run` mode. This validates data without saving a response or triggering integrations. Even if the server returns an `answer_id`, the sender reports only `status: validated` without a response ID. Do not tell the user their feedback was saved.
 
-Коды завершения:
+Exit codes:
 
-| Код | Значение |
+| Code | Meaning |
 | --- | --- |
-| 0 | Успешная подготовка, сохранение ответа либо проверка `dry_run`; различай статус |
-| 1 | Ошибка HTTP, сети или содержимого ответа; сохранение не подтверждено |
-| 2 | Ошибка входных данных, параметров или аргументов команды |
+| 0 | Successful preparation, saved response, or successful `dry_run` validation. Check the status. |
+| 1 | HTTP, network, or response content error. Saving is unconfirmed. |
+| 2 | Invalid input data, parameters, or command arguments. |
 
-## Локальные проверки скрипта
+## Local sender tests
 
 ```sh
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v
 ```
 
-Тесты подменяют HTTP-клиент и проверяют получение сессии, поля формы, варианты ответа, валидацию,
-обработку ошибок и разграничение `saved` / `validated`. Реальных отзывов не создают.
-Проверка настоящего сохранения требует отдельной отправки и чтения ответа в Формах.
+Tests replace the HTTP client and check session acquisition, form fields, answer options, validation, error handling, and the distinction between `saved` and `validated`. They create no real responses. Verifying actual storage requires a separate submission and reading the response in Forms.
 
-Протокол отправки проверяется по веб-клиенту публичной формы из `FORM_URL`.
-Официальный [публичный API](https://yandex.ru/support/forms/en/api-ref/filling/events_b2b_v1_views_surveys_submit_form_public_view)
-использует другой адрес; при проверке он вернул `404` для этой формы.
-Для чтения результатов используй интерфейс Форм или настроенный экспорт в YT;
-токены административного доступа не включаются в распространяемый скилл.
+Verify the submission protocol against the public form's web client at `FORM_URL`. The official [public API](https://yandex.ru/support/forms/en/api-ref/filling/events_b2b_v1_views_surveys_submit_form_public_view) uses a different address and returned `404` for this form when checked. To read results, use the Forms UI or the configured YT export. Never include administrative access tokens in the distributed skill.

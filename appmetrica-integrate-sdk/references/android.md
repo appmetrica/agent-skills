@@ -1,18 +1,18 @@
-# Android: навигация по документации
+# Android documentation guide
 
-При каждом использовании открой нужные страницы официальной документации:
+Each time you use this skill, open the relevant official documentation pages:
 
-- [Интеграция SDK](https://appmetrica.yandex.com/docs/en/sdk/android/analytics/quick-start)
-  — начни с требований, подключения и инициализации.
-- [Особенности библиотеки](https://appmetrica.yandex.com/docs/en/sdk/android/analytics/android-features)
-  — найди сведения о процессах и жизненном цикле, если они нужны сценарию.
-- [Примеры использования методов](https://appmetrica.yandex.com/docs/en/sdk/android/analytics/android-operations)
-  — найди разделы о необходимых настройках и вызовах.
+- [SDK integration](https://appmetrica.yandex.com/docs/en/sdk/android/analytics/quick-start)
+  Start with requirements, setup, and initialization.
+- [Library features](https://appmetrica.yandex.com/docs/en/sdk/android/analytics/android-features)
+  Look up processes and the application lifecycle if relevant to the scenario.
+- [Method usage examples](https://appmetrica.yandex.com/docs/en/sdk/android/analytics/android-operations)
+  Locate the required settings and calls.
 
-Из навигации документации перейди к справочнику API для используемых классов
-и методов, истории изменений, руководствам по миграции, сессиям и логированию
-по мере необходимости. Сопоставь сведения с выбранной версией SDK.
+Use the documentation navigation to reach the API reference for the classes
+and methods you use, changelogs, migration guides, sessions, and logging as
+needed. Verify applicability to the selected SDK version.
 
-Эти ссылки — отправные точки поиска. Если адрес изменился, найди страницу
-через навигацию или поиск по официальной документации AppMetrica и прочитай её.
-Этот файл не содержит сведений об API и не заменяет чтение документации.
+These links are starting points. If an address changes, locate the page using
+the official AppMetrica documentation navigation or search, and read it.
+This file contains no API specifications. Read the documentation itself.

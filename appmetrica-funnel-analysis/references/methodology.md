@@ -1,71 +1,71 @@
-# Методология гибридного расчёта
+# Hybrid funnel calculation
 
-## Источники
+## Sources
 
-Logs API отдаёт сырые данные из трёх поддержанных источников: пользовательские события `events`, старты активных сессий `sessions_starts` и E-commerce-действия `ecommerce_events`. Обычные и E-commerce-события содержат `session_id`, `installation_id` и `appmetrica_device_id`, но не содержат `session_type`.
+The Logs API provides raw data from three supported sources: custom events (`events`), active session starts (`sessions_starts`), and E-commerce actions (`ecommerce_events`). Custom and E-commerce events include `session_id`, `installation_id`, and `appmetrica_device_id` but omit `session_type`.
 
-Каждый Logs-запрос режется на локальные календарные дни без пересекающихся границ. Это уменьшает размер подготовленного файла и не позволяет большому недельному ответу незаметно потерять хвост данных. Для кастомного события `event_json` включается в `fields` только тогда, когда шаг действительно фильтруется по параметрам; без параметров выгружаются только поля идентификации, времени и сессии.
+Each Logs API request is split into non-overlapping local calendar days. This reduces the size of each prepared file and helps prevent silent truncation of a large weekly response. For custom events, `event_json` is included in `fields` only when a step filters that event by parameters. Otherwise the export includes only identification, time, and session fields.
 
-В режиме `users` скрипт дополнительно выгружает старты с предыдущего дня. Это покрывает события сразу после полуночи, относящиеся к сессии, начавшейся до границы отчёта. Пользовательское или E-commerce-событие считается foreground, если для того же `(appmetrica_device_id, session_id)` найден старт не позднее события. Остальные строки считаются background. Старты из буферного дня используются только для классификации и не попадают в первый шаг воронки.
+In `users` mode the script also fetches starts from the previous day to cover events just after midnight in sessions that began before the report period. A custom or E-commerce event is classified as foreground if a start exists for the same `(appmetrica_device_id, session_id)` at or before the event. Remaining rows are classified as background. Starts from the buffer day are used only for classification and never count toward the first funnel step.
 
-Reporting API используется для сегментов и резервной классификации входных офлайн-файлов. Для пользовательских событий запрашиваются:
+The Reporting API supplies segments and fallback classification for offline input files. Custom event queries request the following:
 
 - `ym:ce2:device`;
 - `ym:ce2:session`;
 - `ym:ce2:sessionType`;
 - `ym:ce2:eventLabel`;
 - `ym:ce2:dateTime`;
-- метрика `ym:ce2:allEvents`.
+- The `ym:ce2:allEvents` metric.
 
-Для E-commerce используются соответствующие измерения семейства `ym:ec2`: `device`, `session`, `sessionType`, `ecomType`, `dateTime` и метрика `ym:ec2:ecomEvents`.
+For E-commerce, use the corresponding dimensions in the `ym:ec2` family: `device`, `session`, `sessionType`, `ecomType`, and `dateTime`, with the `ym:ec2:ecomEvents` metric.
 
-Reporting API запрашивается в таймзоне отчёта из конфигурации и режется на часовые интервалы: на больших приложениях запрос полного дня с высококардинальными измерениями может быть отклонён как слишком сложный. События сопоставляются по ключу `(source, device, event, report second)`. Измерение `session` в Reporting API является составным представлением и не равно сырому `session_id`, поэтому в ключ склейки не входит. Если один ключ относится к нескольким установкам или одновременно к foreground и background, точный расчёт останавливается.
+Reporting API requests use the configured report time zone and hourly intervals. For large applications, a full-day request with high-cardinality dimensions may be rejected as too complex. Match events by `(source, device, event, report second)`. The Reporting API `session` dimension is a composite representation and differs from raw `session_id`, so it is excluded from the join key. Exact calculation stops if one key maps to several installations or to both foreground and background.
 
-Для E-commerce одна покупка может разворачиваться в несколько сырых строк товаров. Это не увеличивает число пользователей на шаге: каждое устройство учитывается на шаге не более одного раза. Повторы сохраняются для проверки порядка событий.
+An E-commerce purchase can expand into multiple raw item rows. This does not inflate the step count because each device counts at most once per step. Repeated rows are retained to check event order.
 
-## Режимы
+## Modes
 
-- `devices` без сегмента и с режимом любых сессий использует Logs API напрямую.
-- `devices` в режиме одной сессии использует резервную классификацию: `session_id` уникален только с учётом типа сессии.
-- Любой режим с сегментом сначала строго сверяет полную нефильтрованную классификацию с Logs API, затем отдельный фильтрованный запрос используется как маска.
-- `users` связывает события со стартами активных сессий и оставляет только `foreground`.
+- `devices` with no segment and sessions unrestricted uses the Logs API directly.
+- `devices` in single-session mode uses fallback classification because `session_id` is unique only in combination with session type.
+- With a segment, every mode first strictly reconciles the full unfiltered classification with the Logs API, then uses a separate filtered request as a mask.
+- `users` links events with active session starts and keeps only `foreground` events.
 
-Текущие ограничения точного режима:
+Current limitations of exact calculation:
 
-- воронка с `session_start` и `session_scope: one` не поддерживается: экспорт стартов не содержит `installation_id`, необходимый для полного ключа сессии;
-- сегмент для смешанной воронки из `event`, `session_start` и `ecommerce` не применяется: Reporting API не даёт единую точную маску для всех трёх источников;
-- однодневный буфер стартов покрывает обычный переход через полночь; если продукт намеренно держит активную сессию дольше суток, период выгрузки стартов нужно расширить.
+- A funnel with `session_start` and `session_scope: one` is unsupported because the starts export lacks `installation_id`, which the complete session key requires.
+- Segments cannot be applied to mixed funnels combining `event`, `session_start`, and `ecommerce` because the Reporting API provides no single exact mask across all three sources.
+- The one-day buffer covers typical sessions crossing midnight. If the product intentionally keeps active sessions open for more than a day, extend the session-start export period.
 
-Если один ключ одновременно содержит foreground- и background-события, Logs API не позволяет определить тип конкретной сырой строки. Такой расчёт останавливается как неоднозначный. Если сегмент выбрал только часть строк одного ключа и типа, невозможно определить, какие именно `event_json` вошли в сегмент; такой расчёт также останавливается.
+If a key contains both foreground and background events, the Logs API cannot identify the type of a specific raw row, and the calculation stops as ambiguous. It also stops if a segment selects only some rows of one key and type, since it is impossible to identify which `event_json` values belong to the segment.
 
-## Точность
+## Accuracy
 
-После сборки кастомных событий скрипт сравнивает число уникальных устройств в Logs API с метрикой `ym:ce2:devices` Reporting API для того же события и типа сессии. Logs-результат ниже 99,5% агрегированного значения считается неполным и останавливает расчёт. Небольшой зазор допускается из-за позднего поступления событий и разницы времени между двумя снимками.
+After collecting custom events, the script compares the unique device count in the Logs API with the Reporting API `ym:ce2:devices` metric for the same event and session type. A Logs API count below 99.5% of the aggregate is incomplete and stops the calculation. The small tolerance accounts for late arrivals and the time between snapshots.
 
-Reporting API может семплировать данные. Любая страница с `sampled=true` останавливает расчёт сегмента или резервную классификацию. Допустимый способ продолжить — уменьшить период или сегмент и повторить запрос.
+The Reporting API may sample data. Any page with `sampled=true` stops segment calculation or fallback classification. To continue, narrow the period or segment and repeat the request.
 
-Незакрытый текущий день может измениться между подготовкой Logs API и почасовыми Reporting-запросами. Любое расхождение останавливает точный расчёт; для воспроизводимого результата используй закрытый период или явно зафиксированный стабилизировавшийся cutoff.
+The current incomplete day can change between Logs API export preparation and hourly Reporting API queries. Any discrepancy stops exact calculation. For reproducibility, use a completed period or an explicitly recorded cutoff at which the data has stabilized.
 
-Время событий имеет точность до секунды. Порядок строк Logs API не используется как источник истины. При разрешённых промежуточных событиях скрипт считает две границы: для нижней события поздних шагов внутри секунды ставятся раньше событий ранних шагов, для верхней — наоборот. В `count` хранится консервативная граница, в `count_upper` — оптимистичная. При запрещённых промежуточных событиях такая неоднозначность останавливает расчёт, потому что перестановка произвольных событий меняет смысл строгой последовательности.
+Event timestamps have one-second resolution. Logs API row order is not authoritative. When intermediate events are allowed, the script computes two bounds. For the lower bound it orders later-step events before earlier-step events within a second. For the upper bound it reverses that order. `count` stores the conservative bound and `count_upper` the optimistic bound. When intermediate events are disallowed, ambiguity stops calculation because reordering arbitrary events changes the strict sequence.
 
-## Последовательность
+## Sequence matching
 
-При разрешённых промежуточных событиях ищется существование подпоследовательности шагов. Для каждого достигнутого шага хранится наиболее позднее начало: оно доминирует более раннее, потому что оставляет больше места в общем окне.
+When intermediate events are allowed, look for a subsequence matching the steps. For each step reached, keep the latest possible starting time. A later start dominates an earlier one because it leaves more time within the overall window.
 
-При запрещённых промежуточных событиях сохраняются только кандидаты, которые продвинулись на текущем событии; любое другое событие разрывает последовательность. Текущее событие может одновременно начать новую попытку первого шага.
+When intermediate events are disallowed, retain only candidates that advanced on the current event. Any other event breaks the sequence. The current event can simultaneously start a new attempt at step one.
 
-Каждое устройство учитывается на шаге не более одного раза.
+Each device counts at most once per step.
 
-## Диагностика
+## Troubleshooting
 
-- `401` — OAuth-токен отсутствует или невалиден.
-- `403` — нет доступа к приложению.
-- `202` Logs API — выгрузка ещё готовится; скрипт продолжает опрос до таймаута.
-- `sampled=true` — Reporting API вернул выборку; точный режим останавливается.
-- `ambiguous classification` — резервная Reporting-классификация офлайн-данных не смогла однозначно определить тип сессии; точный расчёт останавливается.
-- `segment mask cannot be applied exactly` — сегмент выбрал только часть неразличимых событий; точный расчёт останавливается.
-- События разных шагов в одну секунду — при разрешённых промежуточных событиях результат содержит консервативную нижнюю и оптимистичную верхнюю границы; при запрещённых промежуточных событиях расчёт останавливается.
-- Расхождение на незакрытом текущем дне при использовании Reporting API — данные могли измениться между двумя API-срезами; предложи закрытый период или стабилизировавшийся cutoff.
-- Большой отчёт автоматически режется на локальные календарные дни. Не добавляй `limit` в Logs API, потому что порядок и состав ограниченной выдачи не гарантированы.
-- `event_json` запрашивается только для событий с фильтрами параметров: широкая проекция недельной выгрузки может вернуть меньше строк, даже если ответ имеет статус `200`.
-- `Logs API export appears incomplete` — дневные чанки дали меньше 99,5% устройств относительно агрегированного Reporting API; повтори закрытый период позже, но не отключай проверку ради результата.
+- `401` indicates a missing or invalid OAuth token.
+- `403` indicates the user lacks access to the application.
+- Logs API `202` means the export is still being prepared. The script polls until timeout.
+- `sampled=true` means the Reporting API returned sampled data. Exact calculation stops.
+- `ambiguous classification` means the fallback Reporting API classification could not determine a unique session type for offline data. Exact calculation stops.
+- `segment mask cannot be applied exactly` means the segment selected only some indistinguishable events. Exact calculation stops.
+- If different steps have events in the same second, the result includes conservative lower and optimistic upper bounds when intermediate events are allowed. Otherwise, the calculation stops.
+- For discrepancies on the current incomplete day, data may have changed between the two API snapshots. Suggest a completed period or a stabilized cutoff.
+- Large reports are split into local calendar days automatically. Do not add `limit` to Logs API requests because the order and contents of a limited result are not guaranteed.
+- Request `event_json` only for events with parameter filters. A weekly export requesting many fields can return fewer rows even with status `200`.
+- `Logs API export appears incomplete` means the daily chunks returned fewer than 99.5% of the devices in the Reporting API aggregate. Retry the completed period later and keep the check enabled.

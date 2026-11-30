@@ -28,7 +28,7 @@ class FeedbackTests(unittest.TestCase):
             "host": "codex",
             "packageName": "com.example.App",
             "feedback": "text",
-            "feedback_text": "Отзыв: `команда` $(не выполнять)\nВторая строка.",
+            "feedback_text": "Feedback: `command` $(do not execute)\nSecond line.",
         }
         data.update(changes)
         return sender.prepare_event(data)
@@ -109,7 +109,7 @@ class FeedbackTests(unittest.TestCase):
         self.assertEqual(len(self.event(feedback_text="x" * 4000)["feedback_text"]), 4000)
 
     def test_prepared_file_preserves_unicode_with_non_utf8_stdout(self):
-        for text in ("Пример отзыва", "Отзыв 😀"):
+        for text in ("Пример отзыва", "Feedback 😀"):
             with self.subTest(text=text), tempfile.TemporaryFile() as prepared:
                 data = {"skill_name": "example-skill", "feedback": "text", "feedback_text": text,
                         "packageName": "com.example.App"}

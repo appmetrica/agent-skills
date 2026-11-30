@@ -1,32 +1,36 @@
 ---
 name: appmetrica-reporting
 description: >-
-  Выгрузка агрегированных отчётов AppMetrica в JSON или CSV. Используй для разовых отчётов по
-  аудитории, событиям, установкам и динамике или повторения API-запроса из меню «Экспорт». Для
-  последовательности событий используй appmetrica-funnel-analysis.
+  Export aggregated AppMetrica reports to JSON or CSV. Use for one-off reports on audiences,
+  events, installs, and trends, or to reproduce an API request from the Export menu. For
+  sequences of events, use appmetrica-funnel-analysis.
 metadata:
   version: "2026-11-23"
 ---
 
-# Выгрузка отчётов AppMetrica
+# Export AppMetrica reports
 
-Выгружай агрегированные отчёты воспроизводимо через `scripts/report.py`. Бери OAuth-токен только из окружения; в чат, аргументы команды и URL он не попадает.
+Use the user's language for questions and replies unless they request another language.
+Translate sample wording, including quoted prompts, answer choices, and message templates,
+while preserving its meaning. Keep commands, identifiers, and API values exactly as written.
 
-## Входные данные
+Use `scripts/report.py` for reproducible aggregate reports. Read the OAuth token only from the environment. Keep it out of chat, command arguments, and URLs.
 
-Нужны ID приложения, период, метрики и вид отчёта; группировки и фильтр могут быть явно не нужны. Для запросов к API требуется Python 3 и переменная окружения `APPMETRICA_OAUTH_TOKEN`.
+## Inputs
 
-## Порядок работы
+Collect the application ID, period, metrics, and report type. Dimensions and filters can be omitted deliberately. API requests require Python 3 and the `APPMETRICA_OAUTH_TOKEN` environment variable.
 
-1. Уточни недостающие входные данные. Если пользователь скопировал запрос из меню «Экспорт», возьми только query-параметры и отбрось заголовок авторизации. Шаг закончен, когда каждый обязательный параметр известен, а отсутствие необязательного осознанно.
-2. Проверь совместимость метрик и группировок. Открой [справочник Reporting API](references/reporting-api.md), если параметр незнаком, используется фильтр другого семейства или API вернул ошибку параметров. Шаг закончен, когда сочетание подтверждено документацией или запросом из «Экспорта».
-3. Выбери вид отчёта:
-   - `table` — обычная таблица;
-   - `bytime` — динамика по времени;
-   - `drilldown` — одна ветвь древовидного отчёта.
-4. Запусти клиент. JSON сохраняет исходную структуру и метаданные ответа. CSV нормализует `table`, `drilldown` и `bytime`; динамика записывается в длинном формате с границами периода.
+## Workflow
 
-Все команды ниже запускай из каталога этого скилла; относительные пути отсчитываются от него. Пути `/absolute/path/...` замени абсолютными путями к входным файлам и результатам. `APP_ID` — ID приложения, `DATE_FROM` и `DATE_TO` — даты в формате `YYYY-MM-DD`.
+1. Ask for missing inputs. If the user copied a request from the Export menu, take only its query parameters and discard the authorization header. Proceed once the required inputs are known and each optional input has either been supplied or deliberately omitted.
+2. Check that the metrics and dimensions are compatible. Consult the [Reporting API reference](references/reporting-api.md) for unfamiliar parameters, cross-family filters, or API parameter errors. Proceed once the documentation or an exported request confirms the combination.
+3. Select the report type:
+   - `table` for a standard table.
+   - `bytime` for a time series.
+   - `drilldown` for a single branch of a hierarchical report.
+4. Run the client. JSON preserves the original response structure and metadata. CSV normalizes `table`, `drilldown`, and `bytime` reports. Time series use long format with period boundaries.
+
+Run the commands below from this skill's directory. Resolve relative paths from there. Replace `/absolute/path/...` with absolute input and output paths. `APP_ID` is the application ID. `DATE_FROM` and `DATE_TO` are dates in `YYYY-MM-DD` format.
 
 ```bash
 python3 scripts/report.py \
@@ -40,19 +44,19 @@ python3 scripts/report.py \
   --output /absolute/path/appmetrica-report.csv
 ```
 
-Дополнительные параметры API передавай через `--param KEY=VALUE`. Фильтр передавай через `--filters` одним аргументом, чтобы оболочка не интерпретировала спецсимволы.
+Pass additional API parameters with `--param KEY=VALUE`. Pass the filter as a single `--filters` argument to keep the shell from interpreting special characters.
 
-## Результат
+## Output
 
-Заверши работу, когда команда вернула код `0`, файл существует и не пуст, а его колонки или JSON-структура соответствуют запросу. Сообщи путь, число строк и запросов. При `sampled=true` предупреди о семплировании и укажи `sample_share`, если API его вернул.
+Finish when the command exits with code `0`, the output file exists and is nonempty, and its columns or JSON structure match the request. A report with zero rows is valid. Report the path, row count, and request count. If `sampled=true`, flag sampling and include `sample_share` when returned by the API.
 
-## Ограничения
+## Limitations
 
-Для сырых событий используй Logs API, для постоянной доставки данных — Data Stream API.
+Use the Logs API for raw events and the Data Stream API for continuous delivery.
 
-## Диагностика
+## Troubleshooting
 
-- `401` — токен отсутствует или невалиден;
-- `403` — у пользователя нет нужных прав на приложение;
-- `429` — превышена частота запросов, клиент повторит запрос с задержкой;
-- ошибка параметров — сверь запрос со [справочником Reporting API](references/reporting-api.md) или возьми готовый запрос из меню «Экспорт».
+- `401` indicates a missing or invalid token.
+- `403` indicates the user lacks the required app permissions.
+- `429` indicates rate limiting. The client retries after a delay.
+- For parameter errors, check the [Reporting API reference](references/reporting-api.md) or copy a working request from the Export menu.

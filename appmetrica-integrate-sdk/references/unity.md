@@ -1,21 +1,21 @@
-# Unity: навигация по документации
+# Unity documentation guide
 
-При каждом использовании открой нужные страницы официальной документации:
+Each time you use this skill, open the relevant official documentation pages:
 
-- [Интеграция плагина](https://appmetrica.yandex.com/docs/en/sdk/unity/analytics/quick-start)
-  — начни с установки через OpenUPM или UPM, настройки External Dependency Manager
-  и выбора точки инициализации.
-- [Примеры использования методов](https://appmetrica.yandex.com/docs/en/sdk/unity/analytics/unity-operations)
-  — найди разделы о необходимых настройках и вызовах.
-- [Справочник методов](https://appmetrica.yandex.com/docs/en/sdk/unity/analytics/methods)
-  — отправная точка для поиска API плагина; следуй ссылкам на официальный справочник.
-- [История изменений](https://appmetrica.yandex.com/docs/en/sdk/unity/changelog)
-  — проверь изменения плагина, требования и нативные зависимости.
+- [Plugin integration](https://appmetrica.yandex.com/docs/en/sdk/unity/analytics/quick-start)
+  Start with installation via OpenUPM or UPM, configuring External Dependency Manager,
+  and selecting the initialization point.
+- [Method usage examples](https://appmetrica.yandex.com/docs/en/sdk/unity/analytics/unity-operations)
+  Locate the required settings and calls.
+- [Method reference](https://appmetrica.yandex.com/docs/en/sdk/unity/analytics/methods)
+  Start here to locate the plugin API and follow links to the official reference.
+- [Changelog](https://appmetrica.yandex.com/docs/en/sdk/unity/changelog)
+  Check plugin changes, requirements, and native dependencies.
 
-Из навигации документации перейди к руководствам по миграции и требованиям
-к сборке для выбранных целевых ОС по мере необходимости. Сопоставь сведения
-с выбранной версией плагина и способом установки в Unity-проекте.
+Use the documentation navigation to reach migration guides and build requirements
+for the target OSes as needed. Verify applicability to the selected plugin
+version and the installation method used in the Unity project.
 
-Эти ссылки — отправные точки поиска. Если адрес изменился, найди страницу
-через навигацию или поиск по официальной документации AppMetrica и прочитай её.
-Этот файл не содержит сведений об API и не заменяет чтение документации.
+These links are starting points. If an address changes, locate the page using
+the official AppMetrica documentation navigation or search, and read it.
+This file contains no API specifications. Read the documentation itself.

@@ -1,87 +1,40 @@
-# Проверки по симптомам
+# Checks by symptom
 
-Выбери одну ветку по исходному симптому. Ниже перечислены направления проверки,
-не установленные причины и не правила работы SDK. Конкретное поведение и способы
-диагностики подтверди по [документации](documentation.md) для версии проекта.
+Choose one branch based on the original symptom. These are avenues to investigate. Verify the actual behavior and diagnostic methods in the [documentation](documentation.md) for the project version before drawing conclusions about causes or SDK behavior.
 
-## После подключения SDK приложение не собирается
+## The app fails to build after SDK integration
 
-Воспроизведи исходную команду для того же таргета и конфигурации. Выдели первую
-содержательную ошибку и необходимый контекст; отдели ошибку резолвинга зависимостей
-от компиляции, линковки и упаковки. Сопоставь её с фактически разрешёнными SDK,
-плагином, toolchain и требованиями выбранной версии.
+Reproduce the original command for the same target and configuration. Isolate the first meaningful error and its context. Distinguish dependency resolution, compilation, linking, and packaging errors. Compare the error with the resolved SDKs, plugin, toolchain, and requirements for the selected version.
 
-Проверь относящиеся к ошибке изменения зависимостей, модулей, импортов и нативной
-части. Наличие плагина в lock-файле верхнего уровня не доказывает подключение
-его нативных библиотек в падающий таргет. Не обновляй всё окружение и не удаляй
-lock-файлы/кэши без причины. Критерий исправления этой ветки — успешное завершение
-той же сборки; запуск и поступление аналитики требуют отдельных свидетельств.
+Check relevant changes to dependencies, modules, imports, and native code. A plugin in the top-level lockfile does not establish that its native libraries are linked into the failing target. Avoid updating the entire environment or deleting lockfiles or caches without cause. Verify the fix by running the same build to successful completion. Runtime behavior and analytics receipt require separate evidence.
 
-## События не появляются
+## Events are missing
 
-Сначала проверь, что воспроизведение и просмотр относятся к одному приложению,
-тестовому окружению, ОС, версии, интервалу и часовому поясу; выясни доступность
-отчёта и фильтры. Затем локализуй первое звено без подтверждения:
+First establish that the reproduction and report use the same app, test environment, OS, version, interval, and time zone. Check access to the report and its filters. Locate the first step without evidence:
 
-1. Действие дошло до слоя аналитики и нужного адаптера: проверь ветвления,
-   согласие, конфигурацию и реальное имя/параметры события.
-2. Проследи вызов конкретного события до основного объекта SDK или репортера.
-   Установи, на какой API key он отправляет событие и соответствует ли ключ
-   приложению в отчёте. По документации выбранной версии выясни, какая
-   инициализация требуется для этого пути, и сверь порядок вызовов с кодом и логами.
-3. Событие принято/сохранено/передано: используй доступные документированные
-   диагностические средства и относящиеся к этому запуску ошибки. Отделяй эти
-   этапы друг от друга; при отсутствии свидетельства этап остаётся неизвестным.
-4. Данные поступили и доступны выбранному источнику: проверь правила задержки,
-   временную ось, сегменты, скрытие событий и ограничения отчёта/API.
+1. Did the action reach the analytics layer and the intended adapter? Inspect branching, consent, configuration, and the actual event name and parameters.
+2. Trace the specific event call to the main SDK object or reporter. Establish which API key it sends to and whether that key matches the app in the report. Check the version documentation for the initialization required on that path, then compare call order with code and logs.
+3. Was the event accepted, stored, and transmitted? Use the available documented diagnostics and errors from this run. Verify each stage separately and leave stages without evidence unknown.
+4. Did the data arrive and become available in the selected source? Check documented delays, the time axis, segments, hidden events, and report or API limitations.
 
-Пустой отчёт не устанавливает, на каком этапе потеряно событие. Если SDK пишет
-о передаче, а доступа к отчётам нет, подтверждено только наблюдение в логе.
-Принудительную отправку рассматривай лишь как документированный диагностический
-шаг, когда она нужна; постоянный flush не является универсальным исправлением.
+An empty report does not identify where an event was lost. If the SDK logs transmission and you lack report access, record only the log observation. Consider forcing transmission only as a documented diagnostic step when needed. Flushing continuously is not a general fix.
 
-## События дублируются
+## Events are duplicated
 
-Воспроизведи известное число действий в изолированном тестовом интервале.
-Сопоставь число вызовов в приложении и SDK, а при доступности — отдельные записи
-сервера. Проверь повторные подписки/callback, перерисовку, повторную доставку
-результата, retries, сцены, несколько адаптеров и маршруты по ключам/репортерам.
-Это гипотезы приложения, а не утверждение о поведении SDK.
+Reproduce a known number of actions in an isolated test interval. Compare application and SDK call counts and, when available, individual server records. Investigate repeated subscriptions or callbacks, re-rendering, result redelivery, retries, scenes, multiple adapters, and routing by key or reporter. Treat these as hypotheses about the application.
 
-Различи новую попытку пользователя и технический повтор одной операции.
-Убедись по документации, что сравниваешь нужную метрику, а строки параметров
-или разные агрегаты отчёта не ошибочно приняты за отдельные события.
-Один найденный вызов в коде не доказывает один вызов во время выполнения.
-Защиту от повторов вводи у подтверждённого источника дубля, сохраняя новые
-действия пользователя и схему событий; не скрывай неизвестную причину глобальным
-ограничителем событий.
+Distinguish a fresh user attempt from a technical retry of the same operation. Use the documentation to verify the metric being compared. Check whether parameter rows or different report aggregates have been mistaken for separate events. One call site in code does not prove a single runtime invocation. Prevent duplicates at the confirmed source while preserving new user actions and the event schema. Avoid masking an unknown cause with a global event limiter.
 
-## Сессии считаются неверно
+## Sessions are counted incorrectly
 
-Зафиксируй, что именно расходится: число, длительность или привязка событий.
-Раздели бизнес-понятие сессии и документированное определение выбранной метрики.
-Запиши последовательность запуска, foreground/background, возврата, завершения
-и интервалы времени. Из проекта установи явные настройки; отсутствующее значение
-по умолчанию выясни в документации версии, не подставляй известное число.
+Identify the discrepancy in session count, duration, or event association. Distinguish the business definition of a session from the documented metric. Record the launch, foreground/background transitions, return, termination, and time intervals. Read explicit settings from the project and look up any implicit defaults in the documentation for its version.
 
-Сопоставь автоматическое/ручное управление lifecycle, владельцев вызовов,
-настройки и фактическую активацию плагина/нативной части. Проверь дополнительные
-репортеры, процессы или сцены только если они участвуют в сценарии. Сравни логи
-с доступными данными о сессиях и определением метрики в том же интервале.
-Не меняй таймаут или способ учёта сессий только для совпадения с ожиданием.
+Compare automatic and manual lifecycle handling, call owners, settings, and actual plugin and native activation. Check additional reporters, processes, or scenes only if they participate in the scenario. Compare logs with the available session data and metric definition for the same interval. Avoid changing the timeout or session accounting solely to match an expectation.
 
-## Минимальный запрос недостающих данных
+## Minimal request for missing evidence
 
-Запрашивай только данные, которых ещё нет и которые различают текущие гипотезы.
-Например, после подтверждения вызова и неизвестного результата доставки:
+Request only missing evidence that distinguishes the current hypotheses. For example, once the call is confirmed but delivery is unknown:
 
-> Пришлите один воспроизводимый пример: время с часовым поясом, тестовое приложение
-> AppMetrica и имя события, фрагмент лога вокруг вызова/отправки, а также результат
-> просмотра этого события за тот же интервал с указанными фильтрами. Ключ и токены
-> не нужны.
+> Please share one reproducible example with the time and time zone, test AppMetrica application and event name, a log excerpt around the call or transmission, and what the report shows for that event in the same interval, including the filters used. Omit the key and tokens.
 
-Если часть уже известна, убери её из запроса. Для ошибки сборки достаточно первой
-содержательной ошибки с контекстом и команды/конфигурации, если их нет. Для сессий
-запроси отсутствующие переходы lifecycle и интервалы; для дублей — число действий
-и свидетельства повторных вызовов. Не требуй полный архив проекта и все логи,
-когда одна проверка может различить оставшиеся объяснения.
+Remove anything already known from the request. For a build failure, the first meaningful error with context and the command and configuration suffice if missing. For sessions, request missing lifecycle transitions and intervals. For duplicates, ask for the action count and evidence of repeated calls. Avoid requesting a full project archive and all logs when a single check can distinguish the remaining explanations.

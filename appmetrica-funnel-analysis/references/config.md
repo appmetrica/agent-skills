@@ -1,4 +1,4 @@
-# Конфигурация
+# Configuration
 
 ```json
 {
@@ -13,7 +13,7 @@
   "segment_filter": "",
   "steps": [
     {
-      "name": "Открыл каталог",
+      "name": "Opened catalog",
       "any_of": [
         {"source": "event", "event": "catalog_open"},
         {
@@ -25,24 +25,24 @@
       ]
     },
     {
-      "name": "Добавил в корзину",
+      "name": "Added to cart",
       "any_of": [{"event": "add_to_cart"}]
     }
   ]
 }
 ```
 
-## Поля
+## Fields
 
-- `metric`: `users` или `devices`.
-- `timezone`: IANA-таймзона отчёта AppMetrica, например `Europe/Moscow`; она должна совпадать с локальным временем полей `event_datetime` Logs API.
-- `session_scope`: `one` или `any`.
-- `allow_intermediate_events`: учитывать ли следующий шаг, если между шагами были другие события.
-- `window_seconds`: положительное целое для одного окна от первого шага на всю воронку или `null`, если дополнительного ограничения нет.
-- `segment_filter`: выражение фильтра Reporting API или пустая строка.
-- `steps`: от 2 до 10 шагов.
-- `any_of`: непустой список событий шага, объединённых OR.
-- `source`: `event` по умолчанию, `session_start` для запуска приложения или `ecommerce` для E-commerce-действий. Для старта используй событие `start`, для покупки — `purchase`.
-- `params`: все условия внутри одного события объединяются AND.
+- `metric`: `users` or `devices`.
+- `timezone`: the AppMetrica report's IANA time zone, such as `Europe/Moscow`. It must match the local time used in the Logs API `event_datetime` fields.
+- `session_scope`: `one` or `any`.
+- `allow_intermediate_events`: whether to count the next step if other events occurred between steps.
+- `window_seconds`: a positive integer defining a single funnel-wide window starting at the first step, or `null` for no additional time limit.
+- `segment_filter`: a Reporting API filter expression or an empty string.
+- `steps`: 2 to 10 steps.
+- `any_of`: a nonempty list of alternative events for the step, combined with OR.
+- `source`: `event` by default, `session_start` for app launches, or `ecommerce` for E-commerce actions. Use event `start` for a launch and `purchase` for a purchase.
+- `params`: all conditions within one event are combined with AND.
 
-Операторы параметров: `eq`, `neq`, `contains`, `exists`, `in`, `gt`, `gte`, `lt`, `lte`.
+Parameter operators: `eq`, `neq`, `contains`, `exists`, `in`, `gt`, `gte`, `lt`, `lte`.

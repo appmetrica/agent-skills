@@ -1208,8 +1208,8 @@ def write_outputs(output_dir: Path, result: dict[str, Any]) -> None:
         writer.writerows(result["steps"])
 
     steps = result["steps"]
-    unit_label = "Пользователи" if result["configuration"].get("metric") == "users" else "Устройства"
-    lines = ["# Воронка AppMetrica", "", f"| Шаг | {unit_label} | Конверсия к предыдущему | Конверсия от первого | Потеря |", "|---|---:|---:|---:|---:|"]
+    unit_label = "Users" if result["configuration"].get("metric") == "users" else "Devices"
+    lines = ["# AppMetrica funnel", "", f"| Step | {unit_label} | Conversion from previous step | Conversion from first step | Drop |", "|---|---:|---:|---:|---:|"]
     for row in steps:
         count_text = (
             str(row["count"])
@@ -1243,15 +1243,15 @@ def write_outputs(output_dir: Path, result: dict[str, Any]) -> None:
         drop_summary = str(row["drop_count"])
         if row["drop_count"] != row["drop_count_upper"]:
             drop_summary += f"–{row['drop_count_upper']}"
-        lines.extend(["", f"Самая большая абсолютная просадка — перед шагом {by_count} «{row['name']}»: {drop_summary}."])
+        lines.extend(["", f"Largest absolute drop before step {by_count} ({row['name']}): {drop_summary}."])
     if by_rate:
         row = steps[by_rate - 1]
-        lines.append(f"Самая большая относительная просадка — перед шагом {by_rate} «{row['name']}»: {percent(row['drop_rate'])}.")
+        lines.append(f"Largest relative drop before step {by_rate} ({row['name']}): {percent(row['drop_rate'])}.")
     if result.get("warnings", {}).get("same_second_groups"):
         lines.extend(
             [
                 "",
-                "Диапазон в числе пользователей означает, что события разных шагов попали в одну секунду; Logs API не позволяет восстановить их порядок точнее.",
+                "A count range means that events from different steps occurred in the same second and the Logs API cannot resolve their order.",
             ]
         )
     (output_dir / "summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")

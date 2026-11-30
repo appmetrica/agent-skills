@@ -1,21 +1,21 @@
-# React Native: навигация по документации
+# React Native documentation guide
 
-При каждом использовании открой нужные страницы официальной документации:
+Each time you use this skill, open the relevant official documentation pages:
 
-- [Интеграция плагина](https://appmetrica.yandex.com/docs/en/sdk/react-native/analytics/quick-start)
-  — выбери инструкции для React Native CLI или Expo, проверь подключение,
-  подготовку нативной части, сборку и инициализацию.
-- [Примеры использования методов](https://appmetrica.yandex.com/docs/en/sdk/react-native/analytics/react-native-operations)
-  — найди разделы о необходимых настройках и вызовах.
-- [Справочник методов](https://appmetrica.yandex.com/docs/en/sdk/react-native/analytics/methods)
-  — найди доступные методы и параметры конфигурации плагина.
-- [История изменений](https://appmetrica.yandex.com/docs/en/sdk/react-native/changelog)
-  — проверь совместимость с версией и архитектурой React Native и нативные зависимости.
+- [Plugin integration](https://appmetrica.yandex.com/docs/en/sdk/react-native/analytics/quick-start)
+  Choose the instructions for React Native CLI or Expo and check setup,
+  native preparation, build steps, and initialization.
+- [Method usage examples](https://appmetrica.yandex.com/docs/en/sdk/react-native/analytics/react-native-operations)
+  Locate the required settings and calls.
+- [Method reference](https://appmetrica.yandex.com/docs/en/sdk/react-native/analytics/methods)
+  Look up available plugin methods and configuration parameters.
+- [Changelog](https://appmetrica.yandex.com/docs/en/sdk/react-native/changelog)
+  Check compatibility with the React Native version and architecture, and check native dependencies.
 
-Из навигации документации перейди к руководствам по миграции и ограничениям
-выбранного способа интеграции по мере необходимости. Сопоставь сведения
-с выбранной версией плагина и целевыми ОС.
+Use the documentation navigation to reach migration guides and limitations
+of the selected integration method as needed. Verify applicability to the
+selected plugin version and target OSes.
 
-Эти ссылки — отправные точки поиска. Если адрес изменился, найди страницу
-через навигацию или поиск по официальной документации AppMetrica и прочитай её.
-Этот файл не содержит сведений об API и не заменяет чтение документации.
+These links are starting points. If an address changes, locate the page using
+the official AppMetrica documentation navigation or search, and read it.
+This file contains no API specifications. Read the documentation itself.

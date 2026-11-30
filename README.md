@@ -5,8 +5,7 @@ and analyzing app data in AppMetrica.
 
 The skills follow the [Agent Skills format](https://agentskills.io/specification)
 and can be installed for Claude Code, Cursor, Codex and other agents supported
-by the [`skills` CLI](https://github.com/vercel-labs/skills). Instructions and
-some generated summaries are currently in Russian.
+by the [`skills` CLI](https://github.com/vercel-labs/skills).
 
 ## Requirements
 
