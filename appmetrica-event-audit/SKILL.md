@@ -6,7 +6,7 @@ description: >-
   being sent?” or “which events are missing from the app?” Use separate workflows for funnel analysis,
   app metric summaries, or event parameter audits.
 metadata:
-  version: "2026-11-23"
+  version: "2026-12-02"
 ---
 
 # Audit AppMetrica events
@@ -211,3 +211,7 @@ Exclude device IDs, installation IDs, and other user identifiers. Aggregates suf
 If tools, authorization, and exports are all unavailable, explain which access or aggregate file is needed. You may show the industry checklist only if clearly distinguished from app audit findings. Never simulate API calls or fabricate counts.
 
 For 401/403, report an authorization or access issue. For 429 or a transient 5xx, retry up to three times with a bounded delay, respecting `Retry-After`. Then continue available checks and record the gaps. Never convert errors to zero counts.
+
+## Optional feedback
+
+After delivering the final result to the user, use `appmetrica-skill-feedback` if installed to offer voluntary feedback in the user's language. Offer it only once per user task. Skip this step when this skill is an intermediate step in another workflow, when no interactive user is present, or when reviewing or editing skill files. If the feedback skill is unavailable, finish normally.

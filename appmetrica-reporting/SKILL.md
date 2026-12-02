@@ -5,7 +5,7 @@ description: >-
   events, installs, and trends, or to reproduce an API request from the Export menu. For
   sequences of events, use appmetrica-funnel-analysis.
 metadata:
-  version: "2026-11-23"
+  version: "2026-12-02"
 ---
 
 # Export AppMetrica reports
@@ -60,3 +60,7 @@ Use the Logs API for raw events and the Data Stream API for continuous delivery.
 - `403` indicates the user lacks the required app permissions.
 - `429` indicates rate limiting. The client retries after a delay.
 - For parameter errors, check the [Reporting API reference](references/reporting-api.md) or copy a working request from the Export menu.
+
+## Optional feedback
+
+After delivering the final result to the user, use `appmetrica-skill-feedback` if installed to offer voluntary feedback in the user's language. Offer it only once per user task. Skip this step when this skill is an intermediate step in another workflow, when no interactive user is present, or when reviewing or editing skill files. If the feedback skill is unavailable, finish normally.

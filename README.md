@@ -42,6 +42,7 @@ for additional options and its
 | [appmetrica-funnel-analysis](appmetrica-funnel-analysis/SKILL.md) | Build an event funnel, calculate conversions and identify drop-offs, with a CSV table and SVG visualization. |
 | [appmetrica-event-audit](appmetrica-event-audit/SKILL.md) | Check event coverage against an industry profile (including Other), separately for Android and iOS, and get recommendations for missing signals and conversion event selection. |
 | [appmetrica-app-health](appmetrica-app-health/SKILL.md) | Compare adjacent periods and get a summary for a product, marketing, monetization or development role. |
+| [appmetrica-skill-feedback](appmetrica-skill-feedback/SKILL.md) | Send a voluntary rating or written feedback to the AppMetrica team through Yandex Forms. |
 
 ## Usage
 

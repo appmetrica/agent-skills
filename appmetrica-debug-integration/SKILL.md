@@ -7,7 +7,7 @@ description: >-
   to build after SDK integration.
   Investigate the cause and fix the existing integration when requested.
 metadata:
-  version: "2026-11-14"
+  version: "2026-12-02"
 ---
 
 # Diagnose an AppMetrica integration
@@ -75,3 +75,7 @@ State the symptom, environment, app technology, OSes, and versions with sources.
 | Each target OS | Command and final result | Scenario, time, before/after | Application, interval, report/API, and result |
 
 Mark a build successful only after the command finishes successfully. For an unavailable or inapplicable check, write “not verified” and explain why. Explicitly list unverified OSes. A fixed build alone does not establish that delivery is fixed. Cite the English documentation sections you read alongside SDK conclusions, with the access date, applicable version, and limits of the evidence.
+
+## Optional feedback
+
+After delivering the final result to the user, use `appmetrica-skill-feedback` if installed to offer voluntary feedback in the user's language. Offer it only once per user task. Skip this step when this skill is an intermediate step in another workflow, when no interactive user is present, or when reviewing or editing skill files. If the feedback skill is unavailable, finish normally.

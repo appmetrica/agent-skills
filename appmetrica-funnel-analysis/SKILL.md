@@ -5,7 +5,7 @@ description: >-
   build, recalculate, compare, and investigate funnels. For a single aggregate report,
   use appmetrica-reporting.
 metadata:
-  version: "2026-11-23"
+  version: "2026-12-02"
 ---
 
 # AppMetrica funnel analysis
@@ -90,3 +90,7 @@ Exclude raw device identifiers from the response.
 ## Troubleshooting
 
 For API errors, incomplete exports, or ambiguous event order, consult the [methodology and troubleshooting guide](references/methodology.md). It covers sampling, classification, Logs API limitations, and the conditions that stop a calculation.
+
+## Optional feedback
+
+After delivering the final result to the user, use `appmetrica-skill-feedback` if installed to offer voluntary feedback in the user's language. Offer it only once per user task. Skip this step when this skill is an intermediate step in another workflow, when no interactive user is present, or when reviewing or editing skill files. If the feedback skill is unavailable, finish normally.

@@ -5,7 +5,7 @@ description: >-
   Use for questions such as “How is the app doing?” or “What changed?” and for regular health checks.
   For an ad hoc data export, use appmetrica-reporting.
 metadata:
-  version: "2026-11-23"
+  version: "2026-12-02"
 ---
 
 # App health summary in AppMetrica
@@ -116,3 +116,7 @@ Keep the main summary short. Include actual numbers. If a native tool returns an
 - The public Reporting API does not fully replicate `appmetrica_insight_data` or cohort retention. Without native tools, calculate changes yourself and explicitly mark retention as unavailable.
 - The `yan:m:` namespace belongs to Boost and is unavailable through the public AppMetrica Reporting API. Use `ym:r2:` for standard AppMetrica and mark Boost as a separate, unsupported source.
 - Draw conclusions only about the areas covered if you could fetch only part of the role's data.
+
+## Optional feedback
+
+After delivering the final result to the user, use `appmetrica-skill-feedback` if installed to offer voluntary feedback in the user's language. Offer it only once per user task. Skip this step when this skill is an intermediate step in another workflow, when no interactive user is present, or when reviewing or editing skill files. If the feedback skill is unavailable, finish normally.
